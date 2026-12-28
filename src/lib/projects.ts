@@ -1,18 +1,18 @@
 export const projects = [
   {
-    title: "Pizzeria Allegria",
-    type: "Gastronomie",
-    body: "Was gibt’s heute und wie erreiche ich das Restaurant? Die Speisekarte und der Kontakt sind mit wenigen Klicks erreichbar.",
+    key: "allegria", title: "Pizzeria Allegria", type: "Gastronomie",
+    goal: "Gäste sollen schon auf dem Weg ins Restaurant entscheiden können, was sie bestellen und wie sie einen Tisch anfragen.",
+    feature: "Die Speisekarte und der Weg zur Reservierung stehen direkt im ersten Bild. Warme Farben und große Fotos greifen die Atmosphäre der Pizzeria auf.",
     url: "https://pizzeria-allegria.vercel.app/",
-    image: "/portfolio/allegria.jpg",
-    alt: "Startseite der Pizzeria Allegria mit großer Pizzaaufnahme",
+    image: "/portfolio/allegria.webp", large: "/portfolio/allegria.jpg",
+    alt: "Demo der Pizzeria Allegria mit Pizza aus dem Ofen, Speisekarte und Tischanfrage",
   },
   {
-    title: "Bademühlen",
-    type: "Dorfleben",
-    body: "Der Veranstaltungskalender zeigt, was im Dorf ansteht. Besucher können auf der Karte nachsehen, wo sie hinmüssen.",
+    key: "bademuehlen", title: "Bademühlen", type: "Dorfleben",
+    goal: "Menschen aus dem Dorf und Besucher sollen Termine, Anlaufstellen und Ausflugsziele schnell finden.",
+    feature: "Die Startseite führt vom Blick auf den Mühlenteich direkt zu den Themen des Ortes. Ein Kalender bündelt Veranstaltungen, die Karte erleichtert die Anfahrt.",
     url: "https://www.bademuehlen.com",
-    image: "/portfolio/bademuehlen.jpg",
-    alt: "Startseite von Bademühlen mit Blick über den Mühlenteich",
+    image: "/portfolio/bademuehlen.webp", large: "/portfolio/bademuehlen.jpg",
+    alt: "Demo der Dorfseite Bademühlen mit Mühlenteich und Zugängen zu Geschichte, Natur und Veranstaltungen",
   },
 ];

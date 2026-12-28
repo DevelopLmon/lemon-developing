@@ -1,7 +1,10 @@
 const steps = [
-  ["Kennenlernen", "Du erzählst uns, was die Seite leisten soll. Dann bekommst du ein Angebot mit Preis, Zeitplan und allen laufenden Kosten."],
-  ["Entwurf und Feedback", "Wir zeigen dir einen Entwurf. Du prüfst die Inhalte in Ruhe und gibst uns deine Änderungswünsche für die zwei Korrekturrunden."],
-  ["Deine Seite geht online", "Wir testen Links und Formular auf Handy und PC. Nach deiner Freigabe verbinden wir die Domain und erklären dir die nächsten Schritte."],
+  ["Kostenloses Erstgespräch", "Du zeigst uns deinen Betrieb und erzählst, was sich ändern soll. Das erste Gespräch ist unverbindlich."],
+  ["Angebot und Planung", "Du erhältst einen Vorschlag mit Umfang, Zeitplan, einmaligem Preis und laufenden Kosten."],
+  ["Design und Entwicklung", "Wir gestalten deine Seite und bauen die vereinbarten Funktionen ein. Du bekommst eine Vorschau für Handy und PC."],
+  ["Feedback und Korrekturen", "In zwei Korrekturrunden sammeln wir deine Wünsche und passen den Entwurf an. Erweiterungen stimmen wir vorab ab."],
+  ["Veröffentlichung und Übergabe", "Wir testen Links und Formulare. Nach deiner Freigabe verbinden wir die Domain und erklären dir die Bedienung."],
+  ["Betreuung auf Wunsch", "Nach dem enthaltenen Support oder der Wartung entscheidest du, ob wir deine Seite weiter betreuen sollen."],
 ];
 export default function HowItWorks() {
   return (
@@ -11,7 +14,7 @@ export default function HowItWorks() {
         <h2 id="steps-title">So arbeiten wir zusammen</h2>
         <ol className="cs-steps">
           {steps.map(([name, text], i) => (
-            <li key={name}><span>{i + 1}</span><h3>{name}</h3><p>{text}</p></li>
+            <li key={name}><span aria-hidden="true">{i + 1}</span><h3>{name}</h3><p>{text}</p></li>
           ))}
         </ol>
       </div>

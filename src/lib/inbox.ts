@@ -17,12 +17,15 @@ export type InboxItem = InquiryFields & { id: string; createdAt: string; status:
 // A normal message, even a multi-paragraph one, must keep its original text.
 export function describeRequest(text: string) {
   const clean = text.replace(/\r\n/g, "\n");
-  const [first, ...rest] = clean.split("\n\n");
+  const subject = /^Thema · ([^\n]+)\n\n/.exec(clean);
+  const message = subject ? clean.slice(subject[0].length) : clean;
+  const [first, ...rest] = message.split("\n\n");
   const options = first.split(" · ");
   const recognized = options.every(label =>
     /^(Paket (Starter|Pro|Premium)|KI-Chatbot( \(einmalige Einrichtung\))?|Monatliche Betreuung)$/.test(label));
   const services = recognized ? options.map(s => s.replace(" (einmalige Einrichtung)", "")) : [];
-  const note = recognized ? rest.join("\n\n") : clean;
+  if (subject) services.unshift(subject[1]);
+  const note = recognized ? rest.join("\n\n") : message;
   const callback = /^Rückruf gewünscht · ([^\n]+)\nAnliegen · ([\s\S]*)$/.exec(note);
   return { services, callback: callback?.[1] || "", note: callback ? callback[2] : note };
 }

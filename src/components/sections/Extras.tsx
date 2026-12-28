@@ -1,5 +1,7 @@
 "use client";
 
+import { taxNotice } from "@/lib/studio";
+
 import { euro } from "@/lib/offers";
 import { useInquiry } from "./InquiryProvider";
 import Estimate from "./Estimate";
@@ -52,7 +54,7 @@ export default function Extras() {
             </button>
           </article>
         </div>
-        <p className="cs-caption">Alle Preise zzgl. MwSt. Du kannst beide Leistungen einzeln oder zusammen unverbindlich anfragen.</p>
+        <p className="cs-caption">{taxNotice} Du kannst beide Leistungen einzeln oder zusammen unverbindlich anfragen.</p>
         <Estimate />
 
       </div>

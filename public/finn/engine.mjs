@@ -34,7 +34,7 @@ export function newDialog(profile) {
     }
     if(!plans.length && extras) parts.push("Finn kostet ab "+money(extras)+" für die einmalige Einrichtung.");
     if(selected.has("care")) parts.push("Die optionale Betreuung kostet ab "+money(prices.care)+" pro Monat.");
-    parts.push("Alle Preise zzgl. MwSt.");
+    parts.push("Gemäß ` 19 UStG fällt keine Umsatzsteuer an.");
     if(plans.length===1 && extras) parts.push("Davon entfallen "+money(extras)+" auf die Chatbot-Einrichtung.");
     if(selected.size===1 || /inklusive|enthalten|dabei|drin|unterschied/.test(question)) {
       for(const key of selected) parts.push(topics[key].answer);
@@ -88,7 +88,7 @@ export function newDialog(profile) {
     if(prices) {
       if(/betreuung|pflegepaket/.test(q) && /\b(muss|muesste|pflicht|noetig|notwendig|verpflichtend|zwingend|obligatorisch)\b/.test(q)){
         lastRequest=raw;
-        return result("Nein, die Betreuung ab "+money(prices.care)+" pro Monat zzgl. MwSt. ist freiwillig. Finn lässt sich einzeln einrichten. Je nach KI-Dienst können separate Gebühren anfallen.");
+        return result("Nein, die Betreuung ab "+money(prices.care)+" pro Monat ist freiwillig. Finn lässt sich einzeln einrichten. Je nach KI-Dienst können separate Gebühren anfallen.");
       }
       const includes = {
         web:/\b(website\w*|webseite\w*|homepage\w*|hompage|webdesign|internetauftritt|internetseite|onepager|one pager|landingpage|starter\w*|eine seite)\b/,

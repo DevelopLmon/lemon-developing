@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import MailPreview from "@/components/admin/MailPreview";
 import { stageDraft } from "@/lib/previewDraft";
 import { useInquiry } from "./InquiryProvider";
+import { studio, subjects, type Subject } from "@/lib/studio";
 import { euro, inquiryMessage, packages } from "@/lib/offers";
 import Estimate from "./Estimate";
 import { limits, readInquiry, saveInquiry, type InquiryFields } from "@/lib/inquiry";
@@ -19,10 +20,10 @@ const contactMethods = [
         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.19h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
       </svg>
     ),
-    label: "+49 176 84066170",
+    label: studio.phone,
     sub: "Anruf oder SMS",
     color: "#3a96ed",
-    href: "tel:+4917684066170",
+    href: studio.tel,
   },
   {
     icon: (
@@ -33,7 +34,7 @@ const contactMethods = [
     label: "WhatsApp",
     sub: "Direkt schreiben",
     color: "#22c55e",
-    href: "https://wa.me/4917684066170",
+    href: studio.whatsapp,
   },
   {
     icon: (
@@ -42,10 +43,10 @@ const contactMethods = [
         <polyline points="2,4 12,13 22,4" />
       </svg>
     ),
-    label: "info@coresites-studio.de",
+    label: studio.email,
     sub: "E-Mail schreiben",
     color: "#7C3AED",
-    href: "mailto:info@coresites-studio.de",
+    href: "mailto:" + studio.email,
   },
 ];
 
@@ -60,7 +61,7 @@ const inputs = [
 
 export default function Contact() {
   const router = useRouter();
-  const { choice, select, extras, toggle, clear, prices } = useInquiry();
+  const { choice, select, extras, toggle, clear, prices, topic, chooseTopic, replace } = useInquiry();
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "preview">("idle");
   const [error, setError] = useState("");
   const [delivery, setDelivery] = useState<"idle" | "sending" | "accepted" | "unknown">("idle");
@@ -74,7 +75,7 @@ export default function Contact() {
 
   useEffect(() => {
     setOfficePreview(null);
-  }, [choice, extras.chatbot, extras.care]);
+  }, [choice, extras.chatbot, extras.care, topic]);
 
   useEffect(() => {
     if (!officePreview || status !== "preview") return;
@@ -129,9 +130,7 @@ export default function Contact() {
         if ((choice || extras.care || extras.chatbot) &&
             (choice !== plan || extras.care !== data.includes("care") || extras.chatbot !== data.includes("bot")) &&
             !window.confirm("Bisherige Paketauswahl durch Finns Vorschlag ersetzen?")) return;
-        select(plan);
-        if (extras.chatbot !== data.includes("bot")) toggle("chatbot");
-        if (extras.care !== data.includes("care")) toggle("care");
+        replace(plan, { chatbot: data.includes("bot"), care: data.includes("care") });
       }
       event.preventDefault();
       setStatus("idle");
@@ -152,10 +151,12 @@ export default function Contact() {
     e.preventDefault();
     if (loading) return;
     const raw = Object.fromEntries(new FormData(e.currentTarget));
-    const message = inquiryMessage(choice, extras, String(raw.message ?? ""));
+    const summary = inquiryMessage(choice, extras, String(raw.message ?? ""));
+    const custom = topic !== "open" && !(topic === "web" && choice) && !(topic === "bot" && extras.chatbot);
+    const message = (custom ? "Thema · " + subjects[topic] + "\n\n" : "") + summary;
     const fields = readInquiry({ ...raw, message });
     if (!fields) {
-      setError("Bitte gib einen Namen und eine gültige E-Mail-Adresse ein.");
+      setError("Bitte prüfe deinen Namen, die E-Mail-Adresse und gegebenenfalls die Telefonnummer.");
       return;
     }
     setError("");
@@ -167,10 +168,10 @@ export default function Contact() {
     setStatus("saving");
     let legacyEmail;
     try {
-      legacyEmail = await saveInquiry(fields);
-    } catch {
+      legacyEmail = await saveInquiry(fields, String(raw.website_url || ""));
+    } catch (cause) {
       setStatus("idle");
-      setError("Wir konnten den Eingang nicht bestätigen. Deine Eingaben sind noch da. Versuche es erneut oder schreibe uns per E-Mail.");
+      setError(cause instanceof Error && cause.message === "limit" ? "Zu viele Versuche. Bitte warte einige Minuten oder schreibe uns direkt per E-Mail." : "Wir konnten den Eingang nicht bestätigen. Deine Eingaben sind noch da. Versuche es erneut oder schreibe uns per E-Mail.");
       return;
     }
     setStatus("saved");
@@ -191,7 +192,7 @@ export default function Contact() {
         <div>
           <p className="cs-kicker">Kontakt</p>
           <h2 id="contact-title">Was hast du vor?</h2>
-          <p className="cs-lead">Beschreibe kurz deinen Betrieb und was du dir von der Website wünschst. Wir melden uns zum kostenlosen Erstgespräch.</p>
+          <p className="cs-lead">Was soll für dich oder deine Kunden einfacher werden? Beschreibe kurz dein Vorhaben. Wir melden uns für ein kostenloses, unverbindliches Erstgespräch.</p>
           <div className="cs-methods">
             {contactMethods.map(m => (
               <a href={m.href} key={m.href} rel="noopener noreferrer">
@@ -230,6 +231,13 @@ export default function Contact() {
               )}
               <fieldset disabled={loading}>
                 <legend className="sr-only">Projektanfrage</legend>
+                <label>Worum geht es?
+                  <select value={topic} onChange={event => chooseTopic(event.target.value as Subject)}>
+                    {Object.entries(subjects).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </label>
+                {(topic === "software" || topic === "automation") &&
+                  <p className="cs-note">Wir prüfen die Machbarkeit zuerst mit dir. Preis auf Anfrage. Die folgenden Pakete und Extras sind optional und werden getrennt kalkuliert.</p>}
                 <div className="cs-pick">
                   <span id="choose-package">Website-Paket</span>
                   <div className="cs-options" role="group" aria-labelledby="choose-package">
@@ -253,6 +261,9 @@ export default function Contact() {
                   </label>
                   <Estimate compact />
                 </div>
+                <label className="cs-trap" aria-hidden="true">Dieses Feld bitte leer lassen
+                  <input type="text" name="website_url" tabIndex={-1} autoComplete="off" />
+                </label>
                 <div className="cs-fields">
                   {inputs.map(([name, label, type, autoComplete]) => {
                     const required = name === "name" || name === "email";
@@ -266,7 +277,7 @@ export default function Contact() {
                   })}
                 </div>
                 <label>Dein Projekt
-                  <textarea rows={4} name="message" maxLength={limits.message - 128}
+                  <textarea rows={4} name="message" maxLength={limits.message - 190}
                     placeholder="Wie können wir dir helfen?" />
                 </label>
                 <p className="cs-note">* Pflichtfelder · <a href={preview ? "/datenschutz.html" : "/datenschutz"} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a></p>

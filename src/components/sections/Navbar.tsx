@@ -1,12 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useRef } from "react";
-
-const links = [
-  ["Projekte", "#portfolio"], ["Leistungen", "#services"], ["Ablauf", "#ablauf"],
-  ["Preise", "#pakete"], ["Finn fragen", "#finn"], ["FAQ", "#faq"],
-];
+import { useState, useRef, useEffect } from "react";
+import { navigation } from "@/lib/studio";
 
 export function Brand() {
   return (
@@ -18,15 +14,47 @@ export function Brand() {
 
 export default function Navbar() {
   const [expanded, setExpanded] = useState(false);
+  const [active, setActive] = useState("");
   const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("#inhalt > section[id]"));
+    let frame = 0;
+    function evaluate() {
+      frame = 0;
+      const line = Math.max(100, Math.min(230, window.innerHeight * .28));
+      const section = sections.filter(item => item.getBoundingClientRect().top <= line).pop()?.id;
+      setActive(section === "extras" ? "pakete" : section || "");
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(evaluate); };
+    const closeOutside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setExpanded(false);
+    };
+    const observer = new ResizeObserver(schedule);
+    sections.forEach(section => observer.observe(section));
+    window.addEventListener("scroll", schedule, { passive:true });
+    window.addEventListener("resize", schedule);
+    document.addEventListener("pointerdown", closeOutside);
+    evaluate();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("pointerdown", closeOutside);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
-    <header className="cs-top" onKeyDown={e => {
+    <header ref={header} className="cs-top" onKeyDown={e => {
       if (e.key === "Escape" && expanded) {
         setExpanded(false);
         toggle.current?.focus();
       }
-    }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false); }}>
+    }} onBlur={e => {
+      if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setExpanded(false);
+    }}>
       <div className="cs-wrap cs-bar" onClick={e => {
         if ((e.target as Element).closest("a")) setExpanded(false);
       }}>
@@ -37,9 +65,10 @@ export default function Navbar() {
           <span /><span />
         </button>
         <nav id="cs-links" aria-label="Hauptnavigation" data-visible={expanded}>
-          {links.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
+          {navigation.map(([label, id]) => <a key={id} href={"#" + id}
+            aria-current={active === id ? "location" : undefined}>{label}</a>)}
         </nav>
-        <a className="cs-button cs-outline" href="#kontakt">Projekt anfragen</a>
+        <a className="cs-button" href="#kontakt" aria-current={active === "kontakt" ? "location" : undefined}>Projekt anfragen</a>
       </div>
     </header>
   );

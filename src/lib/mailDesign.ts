@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/studio";
 import type { InquiryFields } from "@/lib/inquiry";
 
 export type Letter = "office" | "receipt";
@@ -14,7 +15,7 @@ function escapeHtml(text: string) {
 // Copying an EmailJS template never copies a customer's data. Only the local
 // office preview uses interpolated fields. No third-party image requests.
 export function mailDesign(kind: Letter, preview?: InquiryFields) {
-  const logo = preview ? "/coresites-mail.png" : "https://coresites-studio.de/coresites-mail.png";
+  const logo = preview ? "/coresites-mail.png" : siteUrl + "/coresites-mail.png";
   const value = (key: keyof InquiryFields, token: string) => preview
     ? escapeHtml(preview[key] || "Keine Angabe") : "{{" + token + "}}";
   const entry = (title: string, text: string) =>

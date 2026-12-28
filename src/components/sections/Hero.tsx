@@ -12,15 +12,15 @@ export default function Hero({ starter }: { starter: number }) {
             </svg>
             Zeven und Umgebung
           </p>
-          <h1 id="headline">Websites für<br /><span>lokale Betriebe.</span></h1>
-          <p className="cs-lead">Wir gestalten deine Website so, dass Kunden auf dem Handy sofort sehen, was du anbietest, wann du geöffnet hast und wie sie dich erreichen.</p>
+          <h1 id="headline">Digitale Lösungen<br /><span>für lokale Betriebe.</span></h1>
+          <p className="cs-lead">Mit einer klaren Website finden Kunden dein Angebot und fragen direkt bei dir an. Unser Chatbot Finn beantwortet häufige Fragen, auch nach Feierabend.</p>
           <div className="cs-buttons">
             <a className="cs-button" href="#kontakt">Projekt anfragen</a>
             <a className="cs-button cs-outline" href="#portfolio">Projekte ansehen</a>
           </div>
           <p className="cs-caption">
-            <a href="#pakete">Website ab {euro(starter)} zzgl. MwSt.</a>
-            <span>Erstgespräch kostenlos</span>
+            <a href="#pakete">Website ab {euro(starter)}</a>
+            <span>Erstgespräch kostenlos und unverbindlich</span>
           </p>
         </div>
         <ProjectPreview />

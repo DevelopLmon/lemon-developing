@@ -11,17 +11,20 @@ export function readInquiry(input: unknown): InquiryFields | null {
     if (key !== "message" && /[\r\n\0]/.test(value)) return null;
     fields[key] = value.trim();
   }
-  if (!fields.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return null;
+  if (!fields.name || !/^[a-z0-9._%+'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(fields.email)) return null;
+  if (fields.phone && (!/^\+?[\d ()\/.-]+$/.test(fields.phone) || !/^\d{6,16}$/.test(fields.phone.replace(/\D/g, "")))) return null;
+  if (fields.message.includes("\0")) return null;
   return fields;
 }
 
-export async function saveInquiry(fields: InquiryFields) {
+export async function saveInquiry(fields: InquiryFields, website_url = "") {
   const response = await fetch("/api/kontakt", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(fields),
+    body: JSON.stringify({ ...fields, website_url }),
     signal: AbortSignal.timeout(15000),
   });
+  if (response.status === 429) throw new Error("limit");
   const result = response.ok ? await response.json() : null;
   if (result?.ok !== true) {
     throw new Error("Anfrage wurde nicht bestätigt.");

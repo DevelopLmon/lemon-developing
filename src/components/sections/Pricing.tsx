@@ -1,5 +1,8 @@
 "use client";
 
+import { taxNotice } from "@/lib/studio";
+
+import { ServiceLink } from "./Services";
 import { useInquiry } from "./InquiryProvider";
 import { euro, packages } from "@/lib/offers";
 
@@ -35,7 +38,7 @@ export default function Pricing() {
                 <h3>{name}</h3>
                 <p>{summary}</p>
                 <div className="cs-price">ab <strong>{euro(price)}</strong></div>
-                <ul>{features.map(text => <li key={text}>{text}</li>)}</ul>
+                <ul>{[...features, "Zwei Korrekturrunden"].map(text => <li key={text}>{text}</li>)}</ul>
                 <a className={"cs-button" + (i ? " cs-outline" : "")} href="#kontakt" onClick={() => select(name)}>
                   {name} anfragen
                 </a>
@@ -43,7 +46,20 @@ export default function Pricing() {
             );
           })}
         </div>
-        <p className="cs-caption">Preise zzgl. MwSt. Die laufenden Kosten für Domain und Hosting weisen wir im Angebot getrennt aus.</p>
+        <div className="cs-price-guide">
+          <div>
+            <h3>Was läuft nach dem Start weiter?</h3>
+            <p><strong>Support</strong> hilft bei Fragen zur Bedienung. Die <strong>Premium-Wartung</strong> umfasst zwölf Monate lang technische Updates der eingebauten Komponenten, die Prüfung von Links und Formularen und die Behebung von Fehlern daran. Neue Funktionen und laufende Inhaltsänderungen vereinbaren wir separat.</p>
+            <p>Domain und Hosting haben eigene laufende Gebühren. Du bekommst die Beträge und das Zahlungsintervall des Anbieters vor der Beauftragung separat ausgewiesen.</p>
+          </div>
+          <div>
+            <h3>Individuelle Software</h3>
+            <strong>Preis auf Anfrage</strong>
+            <p>Wir prüfen zuerst, ob eine eigene Anwendung sinnvoll und umsetzbar ist. Mit deiner Anfrage entsteht kein Auftrag.</p>
+            <ServiceLink topic="software">Idee besprechen</ServiceLink>
+          </div>
+        </div>
+        <p className="cs-caption">{taxNotice}</p>
         <a className="cs-extra-link" href="#extras">KI-Chatbot und Betreuung ansehen</a>
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { emptyExtras, type Choice, type Extras, type Prices } from "@/lib/offers";
+import type { Subject } from "@/lib/studio";
 
 interface InquiryState {
   prices: Prices;
@@ -9,22 +10,36 @@ interface InquiryState {
   select: (plan: Choice) => void;
   extras: Extras;
   toggle: (item: keyof Extras) => void;
+  topic: Subject;
+  chooseTopic: (subject: Subject) => void;
+  replace: (plan: Choice, extras: Extras) => void;
   clear: () => void;
 }
 
 const Inquiry = createContext<InquiryState | null>(null);
 
 export function InquiryProvider({ children, prices }: { children: ReactNode; prices: Prices }) {
-  const [choice, select] = useState<Choice>("");
+  const [choice, setChoice] = useState<Choice>("");
   const [extras, setExtras] = useState(emptyExtras);
+  const [topic, setTopic] = useState<Subject>("open");
   function toggle(item: keyof Extras) {
     setExtras(prev => ({ ...prev, [item]: !prev[item] }));
+    if (item === "chatbot" && topic === "bot" && extras.chatbot) setTopic(choice ? "web" : "open");
   }
-  function clear() {
-    select("");
-    setExtras(emptyExtras);
+  function select(plan: Choice) {
+    setChoice(plan);
+    if (plan) setTopic("web");
   }
-  return <Inquiry.Provider value={{ prices, choice, select, extras, toggle, clear }}>
+  function chooseTopic(subject: Subject) {
+    setTopic(subject);
+    if (subject === "bot") setExtras(prev => ({ ...prev, chatbot:true }));
+  }
+  function replace(plan: Choice, next: Extras) {
+    setChoice(plan);
+    setExtras(next);
+    setTopic(plan ? "web" : next.chatbot ? "bot" : next.care ? "care" : "open");
+  }
+  return <Inquiry.Provider value={{ prices, choice, select, extras, toggle, topic, chooseTopic, replace, clear: () => replace("", emptyExtras) }}>
     {children}
   </Inquiry.Provider>;
 }

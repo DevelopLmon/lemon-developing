@@ -48,12 +48,12 @@ export default function ProjectPreview() {
   return (
     <div className="cs-showcase" ref={panel} role="group" aria-label="Projektvorschau">
       <a className="cs-window" href={current.url} target="_blank" rel="noopener noreferrer"
-        aria-label={current.title + " in einem neuen Tab öffnen"}
+        aria-label={current.title + " als Demo in einem neuen Tab öffnen"}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         onFocus={() => setPlaying(false)}>
         <span className="cs-chrome" aria-hidden="true">
           <i /><i /><i />
-          <span>{new URL(current.url).hostname.replace(/^www\./, "")}</span>
+          <span>Demo · {current.title}</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 19 19 5M6 5h13v13" />
@@ -61,8 +61,8 @@ export default function ProjectPreview() {
         </span>
         <span className="cs-frame">
           {projects.map((project, index) => (
-            <Image key={project.url} src={project.image} alt="" data-current={active === index}
-              width={955} height={540} sizes="(max-width: 760px) 1px, (max-width: 1350px) 44vw, 560px"
+            <Image key={project.url} src={project.image} alt={active === index ? project.alt : ""} priority={index === 0} data-current={active === index}
+              width={955} height={540} sizes="(max-width: 760px) 90vw, (max-width: 1350px) 44vw, 560px"
               unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"} />
           ))}
         </span>

@@ -60,7 +60,7 @@ export function studio(prices) {
       },
       overview: {
         samples: ["Wie viel kostet es", "Preis", "Preise", "Kosten", "was kostet das", "Kostenvoranschlag","Was macht ihr genau","Preisliste", "wie teuer", "wie viel Geld muss ich ausgeben", "Pakete", "Leistungen", "Angebote", "was bietet ihr an", "was macht ihr", "was habt ihr", "wie teuer seid ihr", "welches paket ist das richtige"],
-        answer: "Eine Website startet bei " + eur(prices.starter) + ", die Chatbot-Einrichtung bei " + eur(prices.chatbot) + " und die Betreuung bei " + eur(prices.care) + " im Monat, jeweils zzgl. MwSt. Was davon brauchst du?",
+        answer: "Eine Website startet bei " + eur(prices.starter) + ", die Chatbot-Einrichtung bei " + eur(prices.chatbot) + " und die Betreuung bei " + eur(prices.care) + " im Monat. Gemäß ` 19 UStG fällt keine Umsatzsteuer an. Was davon brauchst du?",
       },
     },
   };

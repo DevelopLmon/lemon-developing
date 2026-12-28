@@ -1,3 +1,4 @@
+import About from "@/components/sections/About";
 import Navbar from "@/components/sections/Navbar";
 import Hero from "@/components/sections/Hero";
 import "./studio.css";
@@ -26,11 +27,12 @@ export default async function Home() {
           <Hero starter={prices.starter} />
           <Portfolio />
           <Services />
+          <About />
           <HowItWorks />
           <Pricing />
           <Extras />
           <Finn online={onlineEnabled()} />
-          <FAQ />
+          <FAQ care={prices.care} />
           <Contact />
         </InquiryProvider>
       </main>
