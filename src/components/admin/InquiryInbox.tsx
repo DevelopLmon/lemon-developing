@@ -53,6 +53,12 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 3800);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
     if (!demo) setItems(initial);
     if (!standalone || !demo) return;
     const draft = takeDraft();
@@ -80,7 +86,7 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
 
   function goBack() {
     setOpened(false);
-    requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>('[aria-current=true]')?.focus());
+    requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>('[aria-current=true]')?.focus({ preventScroll: true }));
   }
 
   useEffect(() => {
@@ -129,7 +135,7 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
       <div className={s.heading}>
         <div>
           <h1>Anfragen</h1>
-          <p>{demo ? "Beispieldaten und eigene Tests bleiben nur bis zum Neuladen." : "Alle Projektanfragen aus deinem Kontaktformular."}</p>
+          <p>{demo ? "Beim Neuladen werden die Beispieldaten wiederhergestellt." : "Alle Projektanfragen aus deinem Kontaktformular."}</p>
         </div>
         {demo && <div className={s.topActions}>
           <button type="button" title="Beispieldaten wiederherstellen" aria-label="Vorschau zurücksetzen"
@@ -156,10 +162,10 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
           </button>
         </div>
       </div>
-      {notice && <div className={s.notice} role="status"><Icon name="check"/>{notice}
-        <button type="button" aria-label="Hinweis schließen" onClick={() => setNotice("")}><Icon name="close" /></button>
+      {(notice || error) && <div className={error ? s.error : s.notice} role={error ? "alert" : "status"}>
+        {!error && <Icon name="check"/>}<span>{error || notice}</span>
+        <button type="button" aria-label="Hinweis schließen" onClick={() => { setNotice(""); setError(""); }}><Icon name="close" /></button>
       </div>}
-      {error && <div role="alert" className={s.error}>{error}</div>}
       {!current ? <div className={s.empty}>
         <Icon name="stack" />
         <h2>{items.length ? "Keine passenden Anfragen" : "Dein Posteingang ist leer"}</h2>
@@ -167,11 +173,7 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
       </div> : <div className={s.grid}>
         <div className={s.list} ref={list} role="group" aria-label="Anfragen">
           {matches.map(row => <button key={row.id} type="button" aria-current={row.id === current.id}
-            onClick={() => {
-              setSelected(row.id); setOpened(true); setNotice("");
-              if (list.current && getComputedStyle(list.current.parentElement!).display !== "grid")
-                window.scrollTo({ top: 0, behavior: "instant" });
-            }}>
+            onClick={() => { setSelected(row.id); setOpened(true); setNotice(""); }}>
             <Avatar name={row.name}/>
             <span className={s.summary}>
               <span className={s.name}><strong>{row.name}</strong>
@@ -187,31 +189,34 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
           </button>)}
         </div>
         <article className={s.detail} ref={detail} tabIndex={-1} aria-label={`Anfrage von ${current.name}`}>
-          <button type="button" className={s.toList} onClick={goBack}><Icon name="back"/> Alle Treffer</button>
           <div className={s.detailTop}>
+            <button type="button" className={s.toList} onClick={goBack}><Icon name="back"/> Alle Treffer</button>
             <span><Icon name="mail"/> {current.id === "formular" ? "Dein Formulartest" : "Projektanfrage"}</span>
             <time dateTime={current.createdAt}>{time(current.createdAt, true)} Uhr</time>
           </div>
-          <div className={s.identity}>
-            <Avatar name={current.name}/>
-            <div><h2>{current.name}</h2>{current.company && <p>{current.company}</p>}</div>
-            <InquiryActions item={current} demo={demo} busy={busy} key={current.id} onChange={change}/>
-          </div>
-          <div className={s.contacts}>
-            <div><Icon name="mail"/>{!demo && mailto ? <a href={mailto}>{current.email}</a> : <span>{current.email}</span>}</div>
-            {current.phone && <div><Icon name="phone"/>{!demo && /^\+?\d+$/.test(number)
-              ? <a href={"tel:" + number}>{current.phone}</a> : <span>{current.phone}</span>}</div>}
-          </div>
-          {current.callback && <div className={s.reminder}>
-            <Icon name="phone"/><div><strong>Rückruf gewünscht</strong><span>{current.callback}</span></div>
-          </div>}
-          {current.services.length > 0 && <div className={s.services}>
-            <h3>Gewünschte Leistungen</h3>
-            <div>{current.services.map((service, i) => <span key={i}>{service}</span>)}</div>
-          </div>}
-          <div className={s.note}>
-            <h3>Nachricht</h3>
-            <p>{current.note || "Keine weitere Nachricht."}</p>
+          {/* Only the reading area starts at the top when a different request is opened. */}
+          <div className={s.reading} key={current.id} tabIndex={0} role="region" aria-label="Anfragedetails">
+            <div className={s.identity}>
+              <Avatar name={current.name}/>
+              <div><h2>{current.name}</h2>{current.company && <p>{current.company}</p>}</div>
+              <InquiryActions item={current} demo={demo} busy={busy} key={current.id} onChange={change}/>
+            </div>
+            <div className={s.contacts}>
+              <div><Icon name="mail"/>{!demo && mailto ? <a href={mailto}>{current.email}</a> : <span>{current.email}</span>}</div>
+              {current.phone && <div><Icon name="phone"/>{!demo && /^\+?\d+$/.test(number)
+                ? <a href={"tel:" + number}>{current.phone}</a> : <span>{current.phone}</span>}</div>}
+            </div>
+            {current.callback && <div className={s.reminder}>
+              <Icon name="phone"/><div><strong>Rückruf gewünscht</strong><span>{current.callback}</span></div>
+            </div>}
+            {current.services.length > 0 && <div className={s.services}>
+              <h3>Gewünschte Leistungen</h3>
+              <div>{current.services.map((service, i) => <span key={i}>{service}</span>)}</div>
+            </div>}
+            <div className={s.note}>
+              <h3>Nachricht</h3>
+              <p>{current.note || "Keine weitere Nachricht."}</p>
+            </div>
           </div>
           <div className={s.footer}>
             <MailPreview fields={current} templates key={current.id}/>

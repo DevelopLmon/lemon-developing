@@ -5,6 +5,7 @@ import { officeMailStatus } from "@/lib/officeMail";
 import { isStage, previewItems, type InboxItem } from "@/lib/inbox";
 import OfficeMailTest from "@/components/admin/OfficeMailTest";
 import InquiryInbox from "@/components/admin/InquiryInbox";
+import styles from "@/components/admin/Inbox.module.css";
 
 export default async function AdminAnfragen() {
   const session = await auth();
@@ -19,12 +20,12 @@ export default async function AdminAnfragen() {
     }));
 
   return (
-    <>
+    <div className={styles.adminPage}>
       <InquiryInbox initial={items} demo={demo} />
-      <details className="mx-auto max-w-7xl px-6 pb-12 text-sm text-slate-300">
-        <summary className="mb-3 cursor-pointer">Büroversand prüfen</summary>
-        <OfficeMailTest mode={officeMailStatus()} />
+      <details className={styles.delivery}>
+        <summary>Büroversand prüfen</summary>
+        <div><OfficeMailTest mode={officeMailStatus()} /></div>
       </details>
-    </>
+    </div>
   );
 }
