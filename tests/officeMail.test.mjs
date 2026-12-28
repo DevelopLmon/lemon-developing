@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import ts from "typescript";
+
+// Isolated route test. Supply a temporary SQLite DB, a fake inbox and a mock
+// session so no local Vercel secrets, real mail or existing records are used.
+const require = createRequire(import.meta.url);
+async function fixture(t) {
+  const dir = await mkdtemp(join(tmpdir(), "coresites-mail-"));
+  const env = {
+    DATABASE_URL: "file:" + join(dir, "test.db"), NODE_ENV: "production",
+    NEXT_PUBLIC_STUDIO_PREVIEW: "0", RESEND_API_KEY: "test-only",
+    CONTACT_TO_EMAIL: "office@example.invalid", CONTACT_FROM_EMAIL: "forms@example.invalid",
+  };
+  const ctx = { env, requests: [], role: null, response: () => Response.json({ id: "fake" }) };
+  const modules = new Map([["@/lib/auth", { auth: async () => ({ user: { role: ctx.role } }) }]]);
+  function load(name) {
+    if (!name.startsWith("@/")) return require(name);
+    if (modules.has(name)) return modules.get(name);
+    const file = new URL("../src/" + name.slice(2) + ".ts", import.meta.url);
+    const source = ts.transpileModule(readFileSync(file, "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    const exports = {};
+    const send = async (url, opts) => {
+      ctx.requests.push({ url, ...opts, data: JSON.parse(opts.body) });
+      return ctx.response();
+    };
+    new Function("exports", "require", "process", "fetch", source)(exports, load, { env }, send);
+    modules.set(name, exports);
+    return exports;
+  }
+  ctx.db = load("@/lib/prisma").prisma;
+  t.after(async () => {
+    await ctx.db.$disconnect();
+    await rm(dir, { recursive: true, force: true });
+  });
+  await ctx.db.$executeRaw`CREATE TABLE Inquiry (id TEXT PRIMARY KEY, name TEXT NOT NULL,
+    email TEXT NOT NULL, company TEXT, phone TEXT, message TEXT, status TEXT DEFAULT 'NEU',
+    createdAt DATETIME DEFAULT CURRENT_TIMESTAMP)`;
+  const { POST } = load("@/app/api/kontakt/route");
+  ctx.submit = (extra = {}) => POST(new Request("https://example.invalid/api/kontakt", {
+    method: "POST", body: JSON.stringify({ name: "Test", email: "guest@example.invalid",
+      phone: "000 000", message: "Paket Starter\n\nRückruf gewünscht · Mittwoch ab 14 Uhr", ...extra }),
+  }));
+  ctx.sendExample = load("@/app/admin/anfragen/mailTest").sendExample;
+  return ctx;
+}
+
+test("Vorschau sperrt Besucher. Nur Admins können das feste Beispiel senden.", async t => {
+  const f = await fixture(t);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "1";
+  delete f.env.CONTACT_FROM_EMAIL;
+  assert.equal((await f.submit()).status, 403);
+  for (const role of [null, "CUSTOMER"]) {
+    f.role = role;
+    assert.match(await f.sendExample(), /anmelden/);
+  }
+  assert.equal(f.requests.length, 0);
+  f.role = "ADMIN";
+  for (let i = 0; i < 3; i++) assert.match(await f.sendExample(), /angenommen/);
+  assert.match(await f.sendExample(), /aufgebraucht/);
+  assert.equal(f.requests.length, 3);
+  assert.equal(await f.db.inquiry.count(), 0);
+  const { data } = f.requests[0];
+  assert.equal(data.from, "onboarding@resend.dev");
+  assert.deepEqual(data.to, [f.env.CONTACT_TO_EMAIL]);
+  assert.match(data.subject, /^\[TEST\]/);
+  assert.match(data.text, /erfunden/);
+  assert.equal(data.reply_to, undefined);
+});
+
+test("Erst speichern, dann festes Postfach benachrichtigen. Kein zweiter Browserversand.", async t => {
+  const f = await fixture(t);
+  let rowsAtSend;
+  f.response = async () => {
+    rowsAtSend = await f.db.inquiry.count();
+    return Response.json({ id: "fake" });
+  };
+  const result = await (await f.submit({ to: "stranger@example.invalid", from: "other@example.invalid" })).json();
+  assert.equal(rowsAtSend, 1);
+  assert.equal(result.legacyEmail, false);
+  assert.equal(f.requests.length, 1);
+  const { url, headers, data } = f.requests[0];
+  assert.equal(url, "https://api.resend.com/emails");
+  assert.equal(headers["Idempotency-Key"], "inquiry/" + result.id);
+  assert.deepEqual(data.to, [f.env.CONTACT_TO_EMAIL]);
+  assert.equal(data.from, f.env.CONTACT_FROM_EMAIL);
+  assert.equal(data.reply_to, "guest@example.invalid");
+  assert.match(data.text, /000 000/);
+  assert.match(data.text, /Mittwoch ab 14 Uhr/);
+  assert.equal(data.html, undefined);
+  assert.equal((await f.submit({ email: "guest@example.invalid\nBcc: other@example.invalid" })).status, 400);
+  await f.db.$executeRaw`DROP TABLE Inquiry`;
+  assert.equal((await f.submit()).status, 500);
+  assert.equal(f.requests.length, 1);
+});
+
+test("Fehler verlieren keine Anfrage. Testabsender und falsche Empfänger bleiben gesperrt.", async t => {
+  const f = await fixture(t);
+  f.response = () => { throw new Error("offline"); };
+  for (const from of ["forms@example.invalid", "onboarding@resend.dev", ""]) {
+    f.env.CONTACT_FROM_EMAIL = from;
+    const result = await (await f.submit()).json();
+    assert.equal(result.ok, true);
+    assert.equal(result.legacyEmail, false);
+  }
+  f.env.CONTACT_FROM_EMAIL = "forms@example.invalid";
+  f.env.CONTACT_TO_EMAIL = "a@example.invalid,b@example.invalid";
+  assert.equal((await (await f.submit()).json()).ok, true);
+  assert.equal(f.requests.length, 1);
+  delete f.env.CONTACT_FROM_EMAIL;
+  delete f.env.CONTACT_TO_EMAIL;
+  assert.equal((await (await f.submit()).json()).legacyEmail, true);
+  assert.equal(await f.db.inquiry.count(), 5);
+});
+
+test("Ablehnung, unklare Antworten und Tagesgrenze lösen keine Zweitzustellung aus.", async t => {
+  const f = await fixture(t);
+  f.role = "ADMIN";
+  f.response = () => Response.json({ id: "ignored" }, { status: 403 });
+  assert.match(await f.sendExample(), /unbestätigt/);
+  f.response = () => Response.json({});
+  assert.match(await f.sendExample(), /unbestätigt/);
+  f.response = () => Response.json({ id: "fake" });
+  await f.submit();
+  await f.db.$executeRaw`UPDATE OfficeMailQuota SET used=24 WHERE slot=0`;
+  const last = await Promise.all([f.submit(), f.submit()]);
+  for (const receipt of last) assert.equal((await receipt.json()).legacyEmail, false);
+  assert.equal(await f.db.inquiry.count(), 3);
+  assert.equal(f.requests.length, 4);
+  await f.db.$executeRaw`UPDATE OfficeMailQuota SET day='1999-12-31' WHERE slot=0`;
+  await f.submit();
+  assert.equal(f.requests.length, 5);
+});

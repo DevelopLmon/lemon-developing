@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { officeMailStatus } from "@/lib/officeMail";
+import OfficeMailTest from "@/components/admin/OfficeMailTest";
 import InquiryActions from "@/components/admin/InquiryActions";
 
 export default async function AdminAnfragen() {
@@ -19,14 +21,16 @@ export default async function AdminAnfragen() {
         <p className="text-sm mt-1" style={{ color: "#8892A4" }}>{inquiries.length} Anfrage{inquiries.length !== 1 ? "n" : ""} insgesamt</p>
       </div>
 
-      <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+      <OfficeMailTest mode={officeMailStatus()} />
+
+      <div className="rounded-2xl overflow-x-auto" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
         {inquiries.length === 0 ? (
           <div className="p-12 text-center" style={{ color: "#8892A4" }}>Noch keine Anfragen vorhanden.</div>
         ) : (
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-                {["Name", "E-Mail", "Unternehmen", "Nachricht", "Status", "Datum", ""].map((h) => (
+                {["Name", "E-Mail und Telefon", "Unternehmen", "Nachricht", "Status", "Datum", ""].map((h) => (
                   <th key={h} className="px-5 py-3.5 text-left text-xs font-mono tracking-wider" style={{ color: "#8892A4" }}>{h}</th>
                 ))}
               </tr>
@@ -38,10 +42,18 @@ export default async function AdminAnfragen() {
                   <tr key={inq.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
                     className="transition-colors hover:bg-white/[0.02]">
                     <td className="px-5 py-4 text-sm font-semibold text-white">{inq.name}</td>
-                    <td className="px-5 py-4 text-sm" style={{ color: "#8892A4" }}>{inq.email}</td>
+                    <td className="px-5 py-4 text-sm" style={{ color: "#8892A4" }}>
+                      {inq.email}
+                      {inq.phone && <span className="block text-slate-300">{inq.phone}</span>}
+                    </td>
                     <td className="px-5 py-4 text-sm" style={{ color: "#8892A4" }}>{inq.company ?? "—"}</td>
                     <td className="px-5 py-4 text-sm max-w-[200px]" style={{ color: "#8892A4" }}>
-                      <span className="truncate block">{inq.message ?? "—"}</span>
+                      {inq.message ? (
+                        <details>
+                          <summary className="cursor-pointer text-sky-300">Anfrage lesen</summary>
+                          <p className="mt-2 whitespace-pre-wrap break-words text-slate-200">{inq.message}</p>
+                        </details>
+                      ) : "—"}
                     </td>
                     <td className="px-5 py-4">
                       <span className="text-xs px-2.5 py-1 rounded-full font-mono"

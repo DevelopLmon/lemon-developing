@@ -8,6 +8,7 @@ export function readInquiry(input: unknown): InquiryFields | null {
   for (const key of Object.keys(limits) as Array<keyof InquiryFields>) {
     const value = raw[key] ?? "";
     if (typeof value !== "string" || value.length > limits[key]) return null;
+    if (key !== "message" && /[\r\n\0]/.test(value)) return null;
     fields[key] = value.trim();
   }
   if (!fields.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return null;
@@ -21,7 +22,9 @@ export async function saveInquiry(fields: InquiryFields) {
     body: JSON.stringify(fields),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok || (await response.json())?.ok !== true) {
+  const result = response.ok ? await response.json() : null;
+  if (result?.ok !== true) {
     throw new Error("Anfrage wurde nicht bestätigt.");
   }
+  return result.legacyEmail === true;
 }

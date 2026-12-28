@@ -119,8 +119,9 @@ export default function Contact() {
       return;
     }
     setStatus("saving");
+    let legacyEmail;
     try {
-      await saveInquiry(fields);
+      legacyEmail = await saveInquiry(fields);
     } catch {
       setStatus("idle");
       setError("Wir konnten den Eingang nicht bestätigen. Deine Eingaben sind noch da. Versuche es erneut oder schreibe uns per E-Mail.");
@@ -129,7 +130,8 @@ export default function Contact() {
     setStatus("saved");
     clear();
 
-    // Notification is optional. Only the API can confirm that a lead was saved.
+    // Keep an existing EmailJS setup only until server delivery is configured.
+    if (!legacyEmail) return;
     const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
     const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;

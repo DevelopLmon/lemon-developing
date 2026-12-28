@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { notifyOffice } from "@/lib/officeMail";
 import { readInquiry } from "@/lib/inquiry";
 
 export async function POST(req: Request) {
@@ -11,12 +12,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bitte prüfe deine Angaben." }, { status: 400 });
   }
   const { name, email, phone, company, message } = fields;
+  let inquiry;
   try {
-    const inquiry = await prisma.inquiry.create({
+    inquiry = await prisma.inquiry.create({
       data: { name, email, phone: phone || null, company: company || null, message: message || null },
     });
-    return NextResponse.json({ ok: true, id: inquiry.id });
   } catch {
     return NextResponse.json({ error: "Serverfehler." }, { status: 500 });
   }
+
+  // The receipt confirms storage, independently of notification delivery.
+  const delivery = await notifyOffice(inquiry.id, fields).catch(() => "unconfirmed");
+  if (delivery !== "accepted" && delivery !== "legacy") {
+    console.warn("Bürobenachrichtigung nicht bestätigt", delivery);
+  }
+  return NextResponse.json({ ok: true, id: inquiry.id, legacyEmail: delivery === "legacy" });
 }
