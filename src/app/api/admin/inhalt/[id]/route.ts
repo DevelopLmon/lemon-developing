@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -12,5 +13,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const { value } = await req.json();
   const content = await prisma.siteContent.update({ where: { id }, data: { value } });
+  if (content.key.startsWith("pricing_")) revalidatePath("/");
   return NextResponse.json(content);
 }

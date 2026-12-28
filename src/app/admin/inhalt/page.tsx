@@ -8,6 +8,8 @@ const DEFAULT_CONTENT = [
   { key: "pricing_starter_price", label: "Paket Starter: Preis", section: "Preise", value: "499" },
   { key: "pricing_pro_price", label: "Paket Pro: Preis", section: "Preise", value: "999" },
   { key: "pricing_premium_price", label: "Paket Premium: Preis", section: "Preise", value: "1999" },
+  { key: "pricing_chatbot_price", label: "KI-Chatbot · Einrichtung in Euro", section: "Preise", value: "299" },
+  { key: "pricing_care_price", label: "Betreuung · Monatspreis in Euro", section: "Preise", value: "49" },
   { key: "contact_phone", label: "Kontakt: Telefon", section: "Kontakt", value: "+49 176 84066170" },
   { key: "contact_email", label: "Kontakt: E-Mail", section: "Kontakt", value: "support@coresites-studio.de" },
 ];

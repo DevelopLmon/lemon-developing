@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useInquiry } from "./InquiryProvider";
+import { euro, inquiryMessage, packages } from "@/lib/offers";
+import Estimate from "./Estimate";
+import { limits, readInquiry, saveInquiry } from "@/lib/inquiry";
 import emailjs from "@emailjs/browser";
 
 const contactMethods = [
@@ -23,7 +26,7 @@ const contactMethods = [
       </svg>
     ),
     label: "WhatsApp",
-    sub: "Schnellste Antwort",
+    sub: "Direkt schreiben",
     color: "#22c55e",
     href: "https://wa.me/4917684066170",
   },
@@ -35,291 +38,191 @@ const contactMethods = [
       </svg>
     ),
     label: "info@coresites-studio.de",
-    sub: "Antwort innerhalb von 24 Stunden",
+    sub: "E-Mail schreiben",
     color: "#7C3AED",
     href: "mailto:info@coresites-studio.de",
   },
 ];
 
-const nextSteps = [
-  "Ich melde mich schnellstmöglich bei dir",
-  "Kurzes Briefing über deine Wünsche & Anforderungen",
-  "Du erhältst ein passgenaues Angebot",
-];
+const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1";
+const inputs = [
+  ["name", "Name", "text", "name"],
+  ["email", "E-Mail", "email", "email"],
+  ["company", "Betrieb", "text", "organization"],
+  ["phone", "Telefon", "tel", "tel"],
+] as const;
 
 export default function Contact() {
-  const [form, setForm] = useState({
-    name: "", email: "", phone: "", company: "", message: "",
-  });
-  const [sent, setSent] = useState(false);
+  const { choice, select, extras, toggle, clear, prices } = useInquiry();
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "preview">("idle");
+  const [error, setError] = useState("");
+  const loading = status === "saving";
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => setForm({ ...form, [e.target.name]: e.target.value });
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-
-    await fetch("/api/kontakt", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-
-    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-    if (serviceId && templateId && publicKey) {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          from_name: form.name,
-          from_email: form.email,
-          phone: form.phone,
-          company: form.company,
-          message: form.message,
-        },
-        publicKey
-      ).catch(() => {});
+  useEffect(() => {
+    function receive(event: Event) {
+      const form = formRef.current;
+      if (!form || loading || !(event instanceof CustomEvent)) return;
+      const data = event.detail;
+      const name = form.elements.namedItem("name") as HTMLInputElement;
+      const phone = form.elements.namedItem("phone") as HTMLInputElement;
+      const message = form.elements.namedItem("message") as HTMLTextAreaElement;
+      const email = form.elements.namedItem("email") as HTMLInputElement;
+      if (event.type === "finn-callback") {
+        if (![data?.person, data?.phone, data?.note].every(v => typeof v === "string" && v.trim())) return;
+        if (data.person.length > name.maxLength || data.phone.length > phone.maxLength || data.note.length > message.maxLength) return;
+        if (((name.value && name.value !== data.person) || (phone.value && phone.value !== data.phone) ||
+            (message.value && message.value !== data.note)) &&
+            !window.confirm("Name, Telefonnummer und Projekttext im Kontaktformular durch deine Rückrufnotiz ersetzen?")) return;
+        name.value = data.person;
+        phone.value = data.phone;
+        message.value = data.note;
+      } else {
+        if (!Array.isArray(data) || !data.length || !data.every(v => ["web","pro","premium","care","bot"].includes(v))) return;
+        const plan = data.includes("web") ? "Starter" : data.includes("pro") ? "Pro" : data.includes("premium") ? "Premium" : "";
+        if ((choice || extras.care || extras.chatbot) &&
+            (choice !== plan || extras.care !== data.includes("care") || extras.chatbot !== data.includes("bot")) &&
+            !window.confirm("Bisherige Paketauswahl durch Finns Vorschlag ersetzen?")) return;
+        select(plan);
+        if (extras.chatbot !== data.includes("bot")) toggle("chatbot");
+        if (extras.care !== data.includes("care")) toggle("care");
+      }
+      event.preventDefault();
+      setStatus("idle");
+      setError("");
+      const target = event.type === "finn-callback" ? email : form.querySelector("button");
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
     }
+    window.addEventListener("finn-callback", receive);
+    window.addEventListener("finn-selection", receive);
+    return () => {
+      window.removeEventListener("finn-callback", receive);
+      window.removeEventListener("finn-selection", receive);
+    };
+  }, [choice, extras, select, toggle, loading]);
 
-    setLoading(false);
-    setSent(true);
-  };
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (loading) return;
+    const raw = Object.fromEntries(new FormData(e.currentTarget));
+    const message = inquiryMessage(choice, extras, String(raw.message ?? ""));
+    const fields = readInquiry({ ...raw, message });
+    if (!fields) {
+      setError("Bitte gib einen Namen und eine gültige E-Mail-Adresse ein.");
+      return;
+    }
+    setError("");
+    if (preview) {
+      setStatus("preview");
+      return;
+    }
+    setStatus("saving");
+    try {
+      await saveInquiry(fields);
+    } catch {
+      setStatus("idle");
+      setError("Wir konnten den Eingang nicht bestätigen. Deine Eingaben sind noch da. Versuche es erneut oder schreibe uns per E-Mail.");
+      return;
+    }
+    setStatus("saved");
+    clear();
+
+    // Notification is optional. Only the API can confirm that a lead was saved.
+    const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+    if (service && template && key) {
+      const { name, email, phone, company, message } = fields;
+      try {
+        await emailjs.send(service, template, {
+          from_name: name, from_email: email, phone, company, message,
+        }, key);
+      } catch {
+        console.warn("Anfrage gespeichert. E-Mail-Benachrichtigung nicht bestätigt.");
+      }
+    }
+  }
 
   return (
-    <section id="kontakt" className="py-28 px-6 relative overflow-hidden">
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse, rgba(16,157,230,0.06) 0%, transparent 65%)",
-        }}
-      />
-
-      <div className="max-w-6xl mx-auto relative">
-        {/* Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-14"
-        >
-          <h2 className="font-heading font-black text-4xl md:text-6xl text-text-primary leading-tight">
-            Bereit für deine neue
-            <br />
-            <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                Website?
-              </span>
-          </h2>
-          <p className="text-text-muted mt-4 text-lg max-w-xl mx-auto">
-            Kontaktiere mich einfach per Nachricht oder ruf mich direkt an. Ich melden mich garantiert bei dir.
-          </p>
-        </motion.div>
-
-        {/* Grid: form + sidebar */}
-        <div className="grid lg:grid-cols-[1fr_380px] gap-6">
-          {/* Form card */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="glass rounded-2xl p-7"
-          >
-            {sent ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-8 gap-3">
-                <div
-                  className="w-12 h-12 rounded-full flex items-center justify-center"
-                  style={{ background: "rgba(16,157,230,0.15)", border: "1px solid rgba(16,157,230,0.3)" }}
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a96ed" strokeWidth="2.5" strokeLinecap="round">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                </div>
-                <h3 className="font-heading font-bold text-xl text-text-primary">Nachricht gesendet!</h3>
-                <p className="text-text-muted text-sm">Ich melde mich innerhalb von 24 Stunden bei dir.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {/* Name */}
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm text-text-muted">
-                      Name <span className="text-blue-400">*</span>
-                    </label>
-                    <input
-                      name="name"
-                      required
-                      value={form.name}
-                      onChange={handleChange}
-                      placeholder="Felix Mustermann"
-                      className="w-full px-4 py-2.5 rounded-xl text-sm text-text-primary placeholder:text-white/25 outline-none transition-all"
-                      style={{
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                      }}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(16,157,230,0.4)")}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-                    />
-                  </div>
-                  {/* E-Mail */}
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm text-text-muted">
-                      E-Mail <span className="text-blue-400">*</span>
-                    </label>
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="felix@beispiel.de"
-                      className="w-full px-4 py-2.5 rounded-xl text-sm text-text-primary placeholder:text-white/25 outline-none transition-all"
-                      style={{
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                      }}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(16,157,230,0.4)")}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-                    />
-                  </div>
-                  {/* Telefon */}
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm text-text-muted">Telefon</label>
-                    <input
-                      name="phone"
-                      value={form.phone}
-                      onChange={handleChange}
-                      placeholder="+49 ..."
-                      className="w-full px-4 py-2.5 rounded-xl text-sm text-text-primary placeholder:text-white/25 outline-none transition-all"
-                      style={{
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                      }}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(16,157,230,0.4)")}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-                    />
-                  </div>
-                  {/* Unternehmen */}
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm text-text-muted">Unternehmen</label>
-                    <input
-                      name="company"
-                      value={form.company}
-                      onChange={handleChange}
-                      placeholder="Dein Unternehmen"
-                      className="w-full px-4 py-2.5 rounded-xl text-sm text-text-primary placeholder:text-white/25 outline-none transition-all"
-                      style={{
-                        background: "rgba(255,255,255,0.05)",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                      }}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(16,157,230,0.4)")}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-                    />
+    <section className="cs-section cs-contact" id="kontakt" aria-labelledby="contact-title">
+      <div className="cs-wrap cs-split">
+        <div>
+          <p className="cs-kicker">Kontakt</p>
+          <h2 id="contact-title">Was hast du vor?</h2>
+          <p className="cs-lead">Beschreibe kurz deinen Betrieb und was du dir von der Website wünschst. Wir melden uns zum kostenlosen Erstgespräch.</p>
+          <div className="cs-methods">
+            {contactMethods.map(m => (
+              <a href={m.href} key={m.href} rel="noopener noreferrer">
+                {m.icon}<span>{m.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="cs-form">
+          {status === "saved" ? (
+            <div role="status">
+              <h3>Deine Anfrage ist angekommen.</h3>
+              <p>Wir melden uns bei dir, um die nächsten Schritte zu besprechen.</p>
+              <button type="button" className="cs-button cs-outline" onClick={() => setStatus("idle")}>Weitere Anfrage</button>
+            </div>
+          ) : (
+            <form ref={formRef} method="post" onSubmit={handleSubmit} onChange={() => {
+              if (status === "preview") setStatus("idle");
+              if (error) setError("");
+            }}>
+              {preview && <p className="cs-demo">Testversion · Nutze Beispieldaten. Das Formular speichert und versendet hier nichts.</p>}
+              <fieldset disabled={loading}>
+                <legend className="sr-only">Projektanfrage</legend>
+                <div className="cs-pick">
+                  <span id="choose-package">Website-Paket</span>
+                  <div className="cs-options" role="group" aria-labelledby="choose-package">
+                    {(["", ...packages] as const).map(item =>
+                      <button key={item} type="button" onClick={() => {
+                        select(item);
+                        if (status === "preview") setStatus("idle");
+                      }} aria-pressed={choice === item}>{item || (extras.chatbot || extras.care ? "Kein Paket" : "Noch offen")}</button>
+                    )}
                   </div>
                 </div>
-
-                {/* Nachricht */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-sm text-text-muted">Nachricht</label>
-                  <textarea
-                    name="message"
-                    value={form.message}
-                    onChange={handleChange}
-                    rows={4}
-                    placeholder="Erzähl uns kurz, was du benötigst..."
-                    className="w-full px-4 py-2.5 rounded-xl text-sm text-text-primary placeholder:text-white/25 outline-none resize-none transition-all"
-                    style={{
-                      background: "rgba(255,255,255,0.05)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                    }}
-                    onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(16,157,230,0.4)")}
-                    onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-                  />
+                <div className="cs-pick">
+                  <span>Optionale Leistungen</span>
+                  <label>
+                    <input type="checkbox" checked={extras.chatbot} onChange={() => toggle("chatbot")} />
+                    <span>KI-Chatbot · ab {euro(prices.chatbot)} einmalig</span>
+                  </label>
+                  <label>
+                    <input type="checkbox" checked={extras.care} onChange={() => toggle("care")} />
+                    <span>Betreuung · ab {euro(prices.care)} pro Monat</span>
+                  </label>
+                  <Estimate compact />
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-heading font-bold text-sm text-bg-base transition-all duration-300 hover:scale-[1.02] disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{
-                    background: "linear-gradient(135deg, #3a96ed, #2a7acc)",
-                    boxShadow: "0 0 30px rgba(58,150,237,0.35)",
-                  }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <line x1="22" y1="2" x2="11" y2="13" />
-                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                  </svg>
-                  Kostenlos &amp; direkt anfragen
+                <div className="cs-fields">
+                  {inputs.map(([name, label, type, autoComplete]) => {
+                    const required = name === "name" || name === "email";
+                    return (
+                      <label key={name}>
+                        {label}{required ? " *" : ""}
+                        <input name={name} type={type} autoComplete={preview ? "off" : autoComplete}
+                          required={required} maxLength={limits[name]} />
+                      </label>
+                    );
+                  })}
+                </div>
+                <label>Dein Projekt
+                  <textarea rows={4} name="message" maxLength={limits.message - 128}
+                    placeholder="Wie können wir dir helfen?" />
+                </label>
+                <p className="cs-note">* Pflichtfelder · <a href={preview ? "/datenschutz.html" : "/datenschutz"} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a></p>
+                {error && <p role="alert">{error}</p>}
+                {status === "preview" && <p className="cs-demo" role="status">Die Angaben sind gültig. Im Test wurde nichts verschickt.</p>}
+                <button className="cs-button" disabled={loading} type="submit">
+                  {preview ? "Eingaben testen" : loading ? "Anfrage wird gespeichert …" : "Unverbindlich anfragen"}
                 </button>
-                <p className="text-center text-text-muted text-xs">
-                  Ich antworte garantiert innerhalb von 24 Stunden. 
-                </p>
-              </form>
-            )}
-          </motion.div>
-
-          {/* Sidebar */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="flex flex-col gap-4"
-          >
-            {/* Direct contact */}
-            <div className="glass rounded-2xl p-6 flex flex-col gap-4">
-              <h3 className="font-heading font-bold text-text-primary">
-                Oder schnell kontaktieren
-              </h3>
-              {contactMethods.map((m) => (
-                <a key={m.label} href={m.href} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-4 group rounded-xl p-2 -mx-2 transition-colors duration-200 hover:bg-white/[0.04]">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
-                    style={{ background: `${m.color}18`, border: `1px solid ${m.color}30`, color: m.color }}
-                  >
-                    {m.icon}
-                  </div>
-                  <div>
-                    <p className="text-text-primary text-sm font-semibold">{m.label}</p>
-                    <p className="text-text-muted text-xs mt-0.5">{m.sub}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            {/* Next steps */}
-            <div className="glass rounded-2xl p-6 flex flex-col gap-4">
-              <h3 className="font-heading font-bold text-text-primary">
-                Was passiert danach?
-              </h3>
-              <div className="flex flex-col gap-3">
-                {nextSteps.map((step, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <div
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-bg-base flex-shrink-0 mt-0.5"
-                      style={{
-                        background: "linear-gradient(135deg, #109de6, #308fb8)",
-                        boxShadow: "0 0 10px rgba(16,157,230,0.3)",
-                      }}
-                    >
-                      {i + 1}
-                    </div>
-                    <p className="text-text-muted text-sm leading-relaxed">{step}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+              </fieldset>
+            </form>
+          )}
         </div>
       </div>
     </section>

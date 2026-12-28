@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Finn · Beispielbetrieb</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;align-items:center;color:#142036;background:radial-gradient(circle at 85% 0%,#d1ecff,transparent 58%),#f7f9fd;font:18px/1.6 system-ui,sans-serif}
+    main{width:min(85%,1100px);margin:50px auto 110px}
+    small{letter-spacing:.12em;text-transform:uppercase;font-weight:650;font-size:13px;color:#24527e}
+    h1{font-size:clamp(42px,6vw,78px);letter-spacing:-.06em;line-height:1.04;margin:22px 0}
+    p{max-width:38ch;color:#495f75}
+  </style>
+</head>
+<body>
+  <main>
+    <small>Beispielbetrieb · Demo</small>
+    <h1>Wann passt es<br>dir am besten?</h1>
+    <p>Öffne unten rechts „Finn fragen“. Frag nach unseren Öffnungszeiten oder bereite eine Rückrufnotiz vor.</p>
+    <p>Bitte nutze nur Beispieldaten. Die Notiz bleibt bei dir, bis du sie selbst weitergibst.</p>
+  </main>
+  <finn-chat floating></finn-chat>
+  <script type="module" src="./widget.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+"use client";
+
+import { createElement, useState } from "react";
+import Script from "next/script";
+import { useInquiry } from "./InquiryProvider";
+
+const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1";
+
+export default function Finn({ online }: { online: boolean }) {
+  const { prices } = useInquiry();
+  const [unavailable, setUnavailable] = useState(false);
+  return (
+    <section id="finn" className="cs-section cs-finn-stage" aria-labelledby="finn-title">
+      <div className="cs-wrap cs-split">
+        <div>
+          <p className="cs-kicker">Interaktive Demo</p>
+          <h2 id="finn-title">Frag Finn.</h2>
+          <p className="cs-lead">Wie viel kostet eine Website mit Chatbot? Frag in deinen eigenen Worten und ändere deine Auswahl im Gespräch.</p>
+          <p className="cs-lead">Wechsle zur Café-Demo und frag nach einem Tisch für vier. So könnte Finn auf deiner Website aussehen.</p>
+          <p className="cs-caption">Finn erkennt das Thema auf deinem Gerät und antwortet mit hinterlegten Informationen. {preview ? "Nutze nur Beispieldaten. Die Vorschau verschickt keine Anfragen." : "Der Chat verschickt keine Anfrage von selbst."}</p>
+        </div>
+        {unavailable ?
+          <p>Finn konnte nicht geladen werden. <a className="cs-inline-link" href="#kontakt">Zum Kontaktformular</a></p> :
+          createElement("finn-chat", {
+            "data-studio": JSON.stringify(prices),
+            "data-preview": preview ? "1" : "0",
+            "data-online": online && !preview ? "1" : "0",
+          }, "Für den Chat bitte JavaScript aktivieren. ", <a href="#kontakt" className="cs-inline-link">Direkt zum Team</a>)}
+      </div>
+      <Script src="/finn/widget.mjs" type="module" strategy="afterInteractive" onError={() => setUnavailable(true)} />
+    </section>
+  );
+}
