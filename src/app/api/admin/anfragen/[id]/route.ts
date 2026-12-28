@@ -10,8 +10,15 @@ async function change(req: Request, { params }: Context, remove: boolean) {
   if (process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1") return fail(403);
   const session = await auth();
   if (!session?.user || (session.user as { role?: string }).role !== "ADMIN") return fail(401);
+  // Next can normalize the internal URL (for example 127.0.0.1 to localhost).
+  // Compare the browser origin with the public host that received this request.
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return fail(403);
   const origin = req.headers.get("origin");
-  if (origin && new URL(req.url).origin !== origin) return fail(403);
+  const url = new URL(req.url);
+  const host = req.headers.get("host") || url.host;
+  const scheme = req.headers.get("x-forwarded-proto")?.split(",")[0].trim() || url.protocol.slice(0, -1);
+  if (origin && origin !== scheme + "://" + host) return fail(403);
   const { id } = await params;
   if (!id) return fail(400);
   const status = remove ? null : (await req.json().catch(() => null))?.status;

@@ -307,3 +307,18 @@ test("Statuswechsel und Löschung nur in der Verwaltung, mit gültigem Status un
   assert.equal(await f.db.inquiry.count(), 0);
   assert.equal(f.requests.length, 1);
 });
+
+test("Admin akzeptiert denselben öffentlichen Host bei intern abweichender Next-Adresse", async t => {
+  const f = await fixture(t);
+  const { PATCH } = f.load("@/app/api/admin/anfragen/[id]/route");
+  const { id } = await (await f.submit()).json();
+  f.role = "ADMIN";
+  const update = headers => PATCH(new Request("http://localhost:3116/api/admin/anfragen/" + id, {
+    method: "PATCH", body: JSON.stringify({ status: "IN_BEARBEITUNG" }),
+    headers: { origin: "https://studio.example.invalid", host: "studio.example.invalid",
+      "x-forwarded-proto": "https", "sec-fetch-site": "same-origin", ...headers },
+  }), { params: Promise.resolve({ id }) });
+  assert.equal((await update({ "sec-fetch-site": "cross-site" })).status, 403);
+  assert.equal((await update({ origin: "https://wrong.example.invalid" })).status, 403);
+  assert.equal((await update({})).status, 200);
+});
