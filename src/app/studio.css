@@ -32,10 +32,9 @@
 }
 .cs-bar, .cs-footer .cs-wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .cs-bar { height: 80px; }
-.cs-brand { display: inline-flex; gap: 10px; align-items: center; font: 700 1.35rem/1 var(--cs-title); letter-spacing: -.055em; }
-.cs-brand > span > span { font-weight: 400; color: #c1ccdf; }
-.cs-mark { width: 35px; aspect-ratio: 1; background: url("/core.svg") no-repeat center / contain; transition: transform .45s; }
-.cs-brand:hover .cs-mark { transform: rotate(-24deg); }
+.cs-brand { display:inline-flex; align-items:center; flex:0 0 auto; width:204px; min-height:44px; }
+.cs-brand img { display:block; width:100%; height:auto; transition:transform .25s ease; }
+.cs-brand:hover img { transform:translateY(-2px); }
 .cs-bar nav, .cs-footer nav { display: flex; gap: clamp(20px, 2.4vw, 38px); color: #c9d3e5; font-size: .965rem; }
 .cs-bar nav a, .cs-footer nav a { padding-block: .6rem; transition: color .22s; }
 .cs-bar nav a:hover, .cs-footer nav a:hover, .cs-caption a:hover, .cs-methods a:hover { color: var(--cs-blue); }
@@ -157,6 +156,10 @@
 .cs-footer .cs-wrap > span { font-size: .875rem; color: var(--cs-mid); }
 @media (min-width: 901px) and (max-width: 1100px) {
   .cs-wrap { width: 92%; }
+  .cs-bar { gap:14px; }
+  .cs-bar nav { gap:clamp(12px,1.55vw,17px); font-size:.9rem; }
+  .cs-bar .cs-brand { width:clamp(176px,19vw,202px); }
+  .cs-bar .cs-button { padding-inline:14px; }
   .cs-prices article > p { min-height: 4.8em; }
   .cs-prices article { padding: 20px; }
   .cs-split { gap: 5%; }
@@ -206,10 +209,10 @@
 @media (max-width: 560px) {
   .studio { font-size:1rem; }
   .cs-wrap { width:90%; }
-  .cs-brand { gap:7px; font-size:1.13rem; }
-  .cs-mark { width:28px; }
+  .cs-brand { width:180px; }
+  .cs-bar .cs-brand { width:min(43vw,180px); min-width:0; flex-shrink:1; margin-right:10px; }
   .cs-menu { margin-left:5px; width:34px; }
-  .cs-bar .cs-button { font-size:.875rem; padding:9px 12px; min-height:40px; }
+  .cs-bar .cs-button { font-size:.875rem; padding:9px 12px; min-height:40px; white-space:nowrap; flex-shrink:0; }
   .cs-buttons { margin-top:24px; gap:9px; }
   .cs-buttons .cs-button { flex:1 1 auto; padding:12px 10px; min-height:48px; font-size:.93rem; }
   .cs-intro .cs-caption { font-size:.88rem; max-width:26ch; margin-inline:auto; }
@@ -222,7 +225,8 @@
   .cs-worktitle a { font-size:.875rem; }
 }
 @media (max-width: 390px) {
-  .cs-bar .cs-brand > span > span { display:none; }
+  .cs-bar .cs-button { font-size:.8125rem; padding-inline:8px; }
+  .cs-menu { width:30px; }
   .cs-stage { padding-top: 42px; }
   .studio h1 { font-size:10vw; }
   .cs-buttons .cs-button { font-size:.875rem; padding-inline:8px; }

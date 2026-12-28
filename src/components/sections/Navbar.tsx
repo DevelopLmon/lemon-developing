@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useRef } from "react";
 
 const links = [
@@ -10,8 +11,7 @@ const links = [
 export function Brand() {
   return (
     <a className="cs-brand" href="#start" aria-label="CoreSites Studio, Startseite">
-      <span className="cs-mark" aria-hidden="true" />
-      <span>CoreSites <span>Studio</span></span>
+      <Image src="/coresites-studio.svg" alt="CoreSites Studio" width={216} height={40} loading="eager" unoptimized />
     </a>
   );
 }
