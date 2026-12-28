@@ -22,21 +22,21 @@ export const cafe = {
 export function studio(prices) {
   function eur(value) { return value.toLocaleString("de-DE", {maximumFractionDigits:2}) + " €"; }
   return {
-    title: "CoreSites Studio", prices,
+    title: "CoreSites Studio", contact:"#kontakt", prices,
     welcome: "Moin, ich bin Finn. Ich helfe dir bei der Auswahl deiner Website, rechne die Kosten aus oder bereite eine Rückrufnotiz vor.",
     ideas: ["Website mit Chatbot und Betreuung?", "Was kostet nur Finn?", "Ich möchte einen Rückruf"],
     topics: {
       web: {
         samples: ["Website", "Webseite","Hompage","Internetauftritt für meinen Betrieb","Webdesign", "Homepage", "ich brauche eine seite", "neue internetseite", "internetauftritt", "mein Geschäft online", "online gehen", "neue Webseite erstellen lassen", "lokaler betrieb webauftritt", "ich möchte eine Homepage", "landingpage", "onepager", "einfache seite", "einen webauftritt gestalten", "Starter", "was ist im Starter enthalten", "preis für eine seite", "eine Website für meinen Laden", "wie teuer wird eine website", "kleine Seite erstellen lassen"],
-        answer: "Starter umfasst eine Seite für Handy und PC, Texte, Kontaktformular, lokale Suchgrundlagen und einen Monat Support.",
+        answer: "Starter umfasst eine Seite für Handy und PC, Texte, Kontaktformular, lokale Suchgrundlagen und einen Monat Support. Zwei Korrekturrunden sind inklusive.",
       },
       pro: {
         samples: ["Pro", "pro paket", "mehrere Seiten", "fünf unterseiten", "cms", "selber pflegen", "selbst bearbeiten", "Inhalte selbst ändern", "mehrseitige Webseite", "blog selbst verwalten", "acht Seiten", "Bilder später selbst ändern", "kann ich die Seite selber aktualisieren"],
-        answer: "Pro bietet bis zu acht Seiten, ein Redaktionssystem für eigene Änderungen und drei Monate Support.",
+        answer: "Pro bietet bis zu acht Seiten, ein Redaktionssystem für eigene Änderungen und drei Monate Support. Zwei Korrekturrunden sind inklusive.",
       },
       premium: {
         samples: ["Premium", "Premium Website", "individuelle Funktionen", "spezielle funktionen", "maßgeschneidert", "umfangreiche Seite", "Sonderfunktionen", "mehr als acht seiten", "spezielle Webanwendung"],
-        answer: "Bei Premium vereinbaren wir Seitenzahl und individuelle Funktionen vorab. Zwölf Monate Wartung sind enthalten.",
+        answer: "Bei Premium vereinbaren wir Seitenzahl und individuelle Funktionen vorab. Enthalten sind zwei Korrekturrunden und zwölf Monate Wartung mit technischen Updates, Link- und Formulartests und zugehörigen Fehlerbehebungen.",
       },
       bot: {
         samples: ["Finn", "KI Chatbot", "Chat Bot", "Chatbot","wie teuer ist so ein bot","Bot","Chatbot monatlich", "bot einbauen", "automatisch antworten", "KI Assistent", "was kostet nur Finn", "digitaler Assistent", "fragen beantworten lassen", "automatische Kundenbetreuung im Chat", "Kundenanfragen automatisieren", "Chat auf bestehender Seite integrieren", "was kann Finn", "wie funktioniert der chatbot", "KI Kosten", "Laufende Kosten für die KI", "Chatfunktion", "einrichten von Finn", "wie teuer ist der bot"],
@@ -60,7 +60,7 @@ export function studio(prices) {
       },
       overview: {
         samples: ["Wie viel kostet es", "Preis", "Preise", "Kosten", "was kostet das", "Kostenvoranschlag","Was macht ihr genau","Preisliste", "wie teuer", "wie viel Geld muss ich ausgeben", "Pakete", "Leistungen", "Angebote", "was bietet ihr an", "was macht ihr", "was habt ihr", "wie teuer seid ihr", "welches paket ist das richtige"],
-        answer: "Eine Website startet bei " + eur(prices.starter) + ", die Chatbot-Einrichtung bei " + eur(prices.chatbot) + " und die Betreuung bei " + eur(prices.care) + " im Monat. Gemäß ` 19 UStG fällt keine Umsatzsteuer an. Was davon brauchst du?",
+        answer: "Eine Website startet bei " + eur(prices.starter) + ", die Chatbot-Einrichtung bei " + eur(prices.chatbot) + " und die Betreuung bei " + eur(prices.care) + " im Monat. Gemäß § 19 UStG fällt keine Umsatzsteuer an. Was davon brauchst du?",
       },
     },
   };

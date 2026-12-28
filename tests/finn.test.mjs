@@ -81,3 +81,32 @@ test("Übergabe, Gesprächsabbruch, Notfälle",()=>{
     assert.match(r.text,/112/);
   }
 });
+
+test("Alle 15 Kombinationen trennen Einrichtung und monatliche Betreuung",()=>{
+  for(const plan of ["","web","pro","premium"]) for(const bot of [false,true]) for(const care of [false,true]){
+    const keys=[plan,bot&&"bot",care&&"care"].filter(Boolean);
+    if(!keys.length) continue;
+    const q=keys.map(k=>({web:"Starter",pro:"Pro",premium:"Premium",bot:"Chatbot",care:"Betreuung"})[k]).join(" mit ");
+    const a=newDialog(agency)(q);
+    assert.deepEqual(a.selection,keys,q);
+    const once=(prices[plan==="web"?"starter":plan]||0)+(bot?prices.chatbot:0);
+    if(once) assert.ok(a.text.includes(once.toLocaleString("de-DE")+" €"),a.text);
+    assert.equal(a.text.includes("49 € pro Monat"),care,a.text);
+  }
+});
+test("Machbarkeit, Wartung und unvollständige Tischanfragen",()=>{
+  assert.match(newDialog(agency)("Wie teuer ist eine individuelle Software?").text,/Machbarkeit/);
+  assert.equal(newDialog(agency)("Was ist in der Premium Wartung enthalten?").selection,undefined);
+  const ask=newDialog(cafe);
+  assert.equal(ask("Einen Tisch bitte").topic,"table");
+  assert.match(ask("Samstag").text,/Uhr/);
+  assert.match(ask("12:30").text,/Personen/);
+  assert.equal(ask("vier").action,"offer");
+  assert.match(ask("ja").request,/Samstag · 12:30 · vier Personen/);
+});
+
+test("Finn als Anrede und als Zusatzleistung unterscheiden",()=>{
+  assert.deepEqual(newDialog(agency)("Finn mit Betreuung").selection,["bot","care"]);
+  assert.deepEqual(newDialog(agency)("Finn, was kostet Pro?").selection,["pro"]);
+  assert.match(newDialog(agency)("Zeig alle Pakete").text,/Starter ab 499 €.*Pro ab 999 €.*Premium ab 1.999 €/);
+});

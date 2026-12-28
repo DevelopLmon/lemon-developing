@@ -80,3 +80,9 @@ input,textarea {background:#080e1a;border:1px solid #405676;padding:10px 12px;wi
 }
 @media(max-height:520px){header,.foot,.main {padding:7px 12px;} .switch {margin-top:5px;} .mode {display:none;}}
 @media(prefers-reduced-motion:reduce){* {animation:none!important;transition:none!important;}}
+@media(max-width:600px){
+  input,textarea,select{font-size:16px}
+  .actions button,.actions a,.switch button,.reset,.review button{min-height:40px}
+  #panel{height:clamp(460px,80dvh,650px)}
+  .main,.review{overscroll-behavior:contain}
+}

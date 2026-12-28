@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), "coresites-mail-"));
   const env = {
-    DATABASE_URL: "file:" + join(dir, "test.db"), NODE_ENV: "production",
+    DATABASE_URL: "file:" + join(dir, "test.db"), NODE_ENV: "production", AUTH_SECRET: "isolated-test-only",
     NEXT_PUBLIC_STUDIO_PREVIEW: "0", RESEND_API_KEY: "test-only",
     CONTACT_TO_EMAIL: "office@example.invalid", CONTACT_FROM_EMAIL: "forms@example.invalid",
   };
@@ -47,8 +47,8 @@ async function fixture(t) {
     email TEXT NOT NULL, company TEXT, phone TEXT, message TEXT, status TEXT DEFAULT 'NEU',
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP)`;
   const { POST } = load("@/app/api/kontakt/route");
-  ctx.submit = (extra = {}) => POST(new Request("https://example.invalid/api/kontakt", {
-    method: "POST", body: JSON.stringify({ name: "Test", email: "guest@example.invalid",
+  ctx.submit = (extra = {}, headers = {}) => POST(new Request("https://example.invalid/api/kontakt", {
+    method: "POST", headers: { origin:"https://example.invalid", "content-type":"application/json", ...headers }, body: JSON.stringify({ name: "Test", email: "guest@example.invalid",
       phone: "000 000", message: "Paket Starter\n\nRückruf gewünscht · Mittwoch ab 14 Uhr", ...extra }),
   }));
   ctx.sendExample = load("@/app/admin/anfragen/mailTest").sendExample;
@@ -321,4 +321,41 @@ test("Admin akzeptiert denselben öffentlichen Host bei intern abweichender Next
   assert.equal((await update({ "sec-fetch-site": "cross-site" })).status, 403);
   assert.equal((await update({ origin: "https://wrong.example.invalid" })).status, 403);
   assert.equal((await update({})).status, 200);
+});
+
+test("Fremde Herkunft, Botfeld, ungültiges Telefon, große Anfragen und Wiederholungen stoppen vor der Speicherung", async t => {
+  const f=await fixture(t);
+  assert.equal((await f.submit({}, {origin:"https://other.invalid"})).status,403);
+  assert.equal((await f.submit({}, {"content-type":"text/plain"})).status,415);
+  assert.equal((await f.submit({website_url:"filled"})).status,400);
+  assert.equal((await f.submit({phone:"test"})).status,400);
+  assert.equal((await f.submit({message:"x".repeat(33000)})).status,413);
+  assert.equal(await f.db.inquiry.count(),0);
+  for(let i=0;i<6;i++) assert.equal((await f.submit()).status,200);
+  assert.equal((await f.submit()).status,429);
+  assert.equal(await f.db.inquiry.count(),6);
+  assert.equal(f.requests.length,6);
+});
+test("Bestätigung nur einmal je Adresse und Stunde, ohne freien Nachrichtentext", async t=>{
+  const f=await fixture(t);
+  f.env.CONTACT_RECEIPTS_ENABLED="1";
+  await f.submit({message:"niemals spiegeln"});
+  await f.submit();
+  assert.equal(f.requests.length,3);
+  assert.deepEqual(f.requests[1].data.to,["guest@example.invalid"]);
+  assert.doesNotMatch(f.requests[1].body,/niemals spiegeln/);
+  f.response=()=>Response.json({}, {status:500});
+  assert.equal((await f.submit({email:"next@example.invalid"})).status,200);
+  assert.equal(f.requests.length,4);
+});
+test("EmailJS nutzt für Bestätigungen ausschließlich die separate Vorlage", async t=>{
+  const f=await fixture(t);useEmailJs(f);
+  Object.assign(f.env,{CONTACT_RECEIPTS_ENABLED:"1",EMAILJS_PRIVATE_KEY:"dummy",EMAILJS_RECEIPT_TEMPLATE_ID:"template-test"});
+  f.response=()=>new Response("OK");
+  await f.submit();
+  assert.equal(f.requests.length,1);
+  f.env.EMAILJS_RECEIPT_TEMPLATE_ID="receipt-only";
+  await f.submit();
+  assert.equal(f.requests[2].data.template_id,"receipt-only");
+  assert.deepEqual(f.requests[2].data.template_params,{to_email:"guest@example.invalid"});
 });

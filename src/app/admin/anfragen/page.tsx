@@ -22,10 +22,10 @@ export default async function AdminAnfragen() {
   return (
     <div className={styles.adminPage}>
       <InquiryInbox initial={items} demo={demo} />
-      <details className={styles.delivery}>
+      {demo && <details className={styles.delivery}>
         <summary>Büroversand prüfen</summary>
         <div><OfficeMailTest mode={officeMailStatus()} /></div>
-      </details>
+      </details>}
     </div>
   );
 }

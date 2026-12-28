@@ -1,20 +1,23 @@
+import { defaultPrices } from "@/lib/offers";
+import { studio } from "@/lib/studio";
 import { prisma } from "@/lib/prisma";
 import ContentEditor from "@/components/admin/ContentEditor";
 
 const DEFAULT_CONTENT = [
-  { key: "hero_title", label: "Hero: Haupttitel", section: "Hero", value: "Wir bauen Websites,\ndie begeistern." },
-  { key: "hero_subtitle", label: "Hero: Untertitel", section: "Hero", value: "Modernes Webdesign & Development aus einer Hand." },
+  { key: "hero_title", label: "Hero: Haupttitel", section: "Hero", value: "Digitale Lösungen\nfür lokale Betriebe." },
+  { key: "hero_subtitle", label: "Hero: Untertitel", section: "Hero", value: "Mit einer klaren Website finden Kunden dein Angebot und fragen direkt bei dir an. Unser Chatbot Finn beantwortet häufige Fragen, auch nach Feierabend." },
   { key: "services_title", label: "Services: Titel", section: "Services", value: "Was wir für dich tun" },
-  { key: "pricing_starter_price", label: "Paket Starter: Preis", section: "Preise", value: "499" },
-  { key: "pricing_pro_price", label: "Paket Pro: Preis", section: "Preise", value: "999" },
-  { key: "pricing_premium_price", label: "Paket Premium: Preis", section: "Preise", value: "1999" },
-  { key: "pricing_chatbot_price", label: "KI-Chatbot · Einrichtung in Euro", section: "Preise", value: "299" },
-  { key: "pricing_care_price", label: "Betreuung · Monatspreis in Euro", section: "Preise", value: "49" },
-  { key: "contact_phone", label: "Kontakt: Telefon", section: "Kontakt", value: "+49 176 84066170" },
-  { key: "contact_email", label: "Kontakt: E-Mail", section: "Kontakt", value: "support@coresites-studio.de" },
+  { key: "pricing_starter_price", label: "Paket Starter: Preis", section: "Preise", value: String(defaultPrices.starter).replace(".", ",") },
+  { key: "pricing_pro_price", label: "Paket Pro: Preis", section: "Preise", value: String(defaultPrices.pro).replace(".", ",") },
+  { key: "pricing_premium_price", label: "Paket Premium: Preis", section: "Preise", value: String(defaultPrices.premium).replace(".", ",") },
+  { key: "pricing_chatbot_price", label: "KI-Chatbot · Einrichtung in Euro", section: "Preise", value: String(defaultPrices.chatbot).replace(".", ",") },
+  { key: "pricing_care_price", label: "Betreuung · Monatspreis in Euro", section: "Preise", value: String(defaultPrices.care).replace(".", ",") },
+  { key: "contact_phone", label: "Kontakt: Telefon", section: "Kontakt", value: studio.phone },
+  { key: "contact_email", label: "Kontakt: E-Mail", section: "Kontakt", value: studio.email },
 ];
 
 export default async function AdminInhalt() {
+  if (process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1") return <p>Die Vorschau nutzt die Standardpreise. Inhalte können hier nicht geändert werden.</p>;
   // Ensure defaults exist in DB
   for (const item of DEFAULT_CONTENT) {
     await prisma.siteContent.upsert({

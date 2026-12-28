@@ -16,6 +16,20 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_STUDIO_PREVIEW: preview ? "1" : "0",
     NEXT_PUBLIC_STUDIO_TEST_TEMPLATE: mailTest ? process.env.EMAILJS_PREVIEW_TEMPLATE_ID?.trim() || "" : "",
   },
+  async headers() {
+    const noindex = { key:"X-Robots-Tag", value:"noindex, nofollow" };
+    return [
+      {source:"/:path*",headers:[
+        {key:"X-Content-Type-Options", value:"nosniff"},
+        {key:"Referrer-Policy", value:"strict-origin-when-cross-origin"},
+        {key:"Permissions-Policy", value:"camera=(), microphone=(), geolocation=()"},
+        ...(preview ? [noindex] : []),
+      ]},
+      ...["admin","portal","api","login","vorschau","finn"].map(route => ({
+        source:"/"+route+"/:path*",headers:[noindex],
+      })),
+    ];
+  },
   async rewrites() {
     // The exported static demo and a Next.js preview share the same legal links.
     return preview ? [

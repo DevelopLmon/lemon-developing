@@ -71,7 +71,7 @@ class FinnChat extends HTMLElement {
       try{
         const url=new URL(profile.contact,location.href);
         if(url.protocol!=="https:" && !(url.origin===location.origin && url.protocol==="http:")) return;
-        const link=element("a","Zum Betrieb");link.href=url.href;
+        const link=element("a",useOffice()?"Direkt zum Kontakt":"Zum Betrieb");link.href=url.href;
         actions.append(link);
       }catch{ /* Ignore invalid optional URLs. */ }
     };
@@ -146,6 +146,8 @@ class FinnChat extends HTMLElement {
         const response=await fetch("/api/finn",{method:"POST",headers:{"Content-Type":"application/json"},
           body:JSON.stringify({question}),signal:controller.signal,credentials:"omit",cache:"no-store"});
         if(n!==generation) return;
+        if(response.status===429) {say("Das Limit für Online-Fragen ist erreicht. Du kannst hier lokal weiterfragen oder Leon schreiben.");return;}
+        if(response.status===400) {say("Bitte formuliere eine kurze Frage ohne persönliche Daten oder Links.");return;}
         if(!response.ok) throw Error();
         const {answer}=await response.json();
         if(n!==generation) return;
@@ -153,7 +155,7 @@ class FinnChat extends HTMLElement {
         say("OpenAI · "+answer);
       }catch{
         if(n===generation) say("Keine Online-Antwort verfügbar. Du kannst direkt mit dem Team klären, was noch offen ist.");
-      }finally{if(n===generation){actions.replaceChildren();scroll();}}
+      }finally{if(n===generation){actions.replaceChildren();contact();scroll();}}
     }
     function send(question){
       if(!question.trim()) return;
@@ -173,7 +175,7 @@ class FinnChat extends HTMLElement {
           if(!handoff("finn-selection",r.selection)) say("Deine Auswahl wurde nicht geändert.");
         }));
         if(r.topic==="quote" && !r.selection?.includes("care")) actions.append(button("Und mit Betreuung?",()=>send("Und mit Betreuung?")));
-        if(r.unknown || r.action==="offer") contact();
+        if(r.unknown || r.direct || r.action==="offer") contact();
         if(online && useOffice() && r.unknown && !/[@]|\d{4}|https?:|www\./i.test(question)){
           const btn=button("Diese Frage an OpenAI senden",()=>onlineAnswer(question,btn));
           actions.append(element("small","Optional wird nur deine letzte Frage übertragen. Keine persönlichen Daten senden."),btn);
@@ -192,7 +194,7 @@ class FinnChat extends HTMLElement {
     };
     $(".switch").hidden=!agency;
     tabs[0].onclick=()=>start(agency);tabs[1].onclick=()=>start(cafe);
-    $(".reset").onclick=()=>start(profile);
+    $(".reset").onclick=()=>{start(profile);input.focus({preventScroll:true});};
     $(".back").onclick=()=>{showChat();callback.focus({preventScroll:true});};
     callback.onclick=openNote;
     function toggle(open){

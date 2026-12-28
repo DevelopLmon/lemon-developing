@@ -34,7 +34,7 @@ export function newDialog(profile) {
     }
     if(!plans.length && extras) parts.push("Finn kostet ab "+money(extras)+" für die einmalige Einrichtung.");
     if(selected.has("care")) parts.push("Die optionale Betreuung kostet ab "+money(prices.care)+" pro Monat.");
-    parts.push("Gemäß ` 19 UStG fällt keine Umsatzsteuer an.");
+    parts.push("Gemäß § 19 UStG fällt keine Umsatzsteuer an.");
     if(plans.length===1 && extras) parts.push("Davon entfallen "+money(extras)+" auf die Chatbot-Einrichtung.");
     if(selected.size===1 || /inklusive|enthalten|dabei|drin|unterschied/.test(question)) {
       for(const key of selected) parts.push(topics[key].answer);
@@ -42,7 +42,7 @@ export function newDialog(profile) {
       if(selected.has("care") && plans.length) parts.push("Die Betreuung beginnt nach dem enthaltenen Support oder der Wartung.");
       if(extras) parts.push("Laufende Gebühren für den KI-Dienst können hinzukommen.");
     }
-    if(plans.length && !selected.has("care")) parts.push("Domain und Hosting werden separat kalkuliert.");
+    if(plans.length) parts.push("Domain und Hosting werden separat kalkuliert.");
     if(selected.size===1 && selected.has("web")) parts.push("Reicht dir eine Seite oder brauchst du mehrere Unterseiten?");
     return result(parts.join(" "),{selection:plans.length<=1?picked.slice():undefined,topic:"quote"});
   }
@@ -72,20 +72,33 @@ export function newDialog(profile) {
       if(!/@|\d{5,}/.test(raw) && (raw.length>34 || /wegen|zum thema|betreff|zu(m|r)? (dem |der )?\w+/.test(q))) lastRequest=raw;
       return result("Ich kann einen Rückrufwunsch vorbereiten. Prüfe die Angaben anschließend selbst. Ein Termin ist damit noch nicht bestätigt.",{action:"callback"});
     }
+    if(prices) {
+      let detail="";
+      if(/\b(software\w*|webapp\w*|webanwendung\w*|automatisierung\w*|automatisieren|schnittstell\w*|dashboard\w*)\b/.test(q) && !/chatbot|finn/.test(q))
+        detail="Leon prüft die technische Machbarkeit im kostenlosen Erstgespräch. Der Preis hängt vom Umfang ab. Welcher Arbeitsschritt kostet dich Zeit und welche Programme nutzt du dafür?";
+      else if(/(gehoert|eigentum|nutzungsrecht|rechte an)/.test(q))
+        detail="Wir halten vor dem Auftrag fest, welche Dateien, Zugänge und Nutzungsrechte du erhältst. Für externe Inhalte können eigene Lizenzbedingungen gelten.";
+      else if(/korrektur|aenderungsrunden|feedbackrunden/.test(q))
+        detail="Bei allen drei Website-Paketen sind zwei Korrekturrunden enthalten. Sammle dafür am besten die Rückmeldungen zu jeder Version.";
+      else if(/(ueberarbeit|modernisier|relaunch|redesign)/.test(q))
+        detail="Ja, wir prüfen auch bestehende Websites. Was möchtest du verbessern, zum Beispiel die mobile Darstellung oder die Kontaktaufnahme?";
+      else if(/(premium|enthalten|inklusive|unterschied|support)/.test(q) && /wartung/.test(q) && !/kosten|preis|wie teuer|zusaetzlich/.test(q))
+        detail=topics.premium.answer+" Support hilft bei Bedienfragen. Neue Funktionen und Inhaltsänderungen vereinbaren wir separat.";
+      if(detail){lastRequest=raw;pending="";return result(detail,{direct:true});}
+    }
     if(label==="human" || /\b(mensch|mitarbeiter|kontakt|telefonnummer)\b/.test(q))
       return result("Das Team kann dir persönlich weiterhelfen. Möchtest du eine Rückrufnotiz vorbereiten?",{action:"offer"});
     if(/^(hallo|hey|guten tag|guten morgen|hi|moin|servus|hallo finn|hey finn|guten abend)$/.test(q)) return result(profile.welcome);
     if(label==="greet" && !/kost|preis|website|chatbot/.test(q)) return result(profile.welcome);
     if(label==="thanks" && q.split(" ").length<=4) return result("Gerne. Was möchtest du noch klären?");
-    if(pending==="table" && !tableInquiry && topics.table && /\d|morgen|samstag|heute|personen|uhr|zwei|drei|vier|fuenf/.test(q)){
-      lastRequest=(lastRequest+" · "+raw).slice(0,480);pending="";
-      return result("Ich habe deine Angaben für eine Tischanfrage übernommen. Das Café muss den Tisch noch bestätigen. Soll ich eine Rückrufnotiz vorbereiten?",{action:"offer"});
-    }
     if(pending==="date" && !/preis|kost|teuer/.test(q) && /\d|woche|monat|ende|anfang|bald|sofort/.test(q)){
       lastRequest=("Website · Wunschtermin und Umfang · "+raw).slice(0,480);pending="";
       return result("Ich kann das als Wunsch für das Erstgespräch festhalten. Das Team prüft, ob der Termin passt.",{action:"offer"});
     }
     if(prices) {
+      if(/\b(alle (pakete|preise)|paketvergleich|preisliste|pakete vergleichen)\b/.test(q)) {
+        return result(packages.map(k=>names[k]+" ab "+money(prices[k==="web"?"starter":k])).join(", ")+" einmalig. Die Einrichtung von Finn kostet zusätzlich ab "+money(prices.chatbot)+", Betreuung ab "+money(prices.care)+" pro Monat. Domain und Hosting sind separat. Welches Paket interessiert dich?",{direct:true});
+      }
       if(/betreuung|pflegepaket/.test(q) && /\b(muss|muesste|pflicht|noetig|notwendig|verpflichtend|zwingend|obligatorisch)\b/.test(q)){
         lastRequest=raw;
         return result("Nein, die Betreuung ab "+money(prices.care)+" pro Monat ist freiwillig. Finn lässt sich einzeln einrichten. Je nach KI-Dienst können separate Gebühren anfallen.");
@@ -97,7 +110,7 @@ export function newDialog(profile) {
         bot:/\b(finn|bot|chatbot\w*|chat bot|ki assistent\w*|chatfunktion)\b/,
         care:/\b(betreuung\w*|pflege|pflegepaket|wartung\w*|websitepflege|updates)\b/,
       };
-      const query=q.replace(/^(hallo |moin |hey |hi )?finn /,"");
+      const query=q.replace(/^(hallo |moin |hey |hi )?finn (?=was |warum |wie |wann |kann|welche|bitte |ich |gibt |rechn)/,"");
       const found=Object.keys(includes).filter(k=>includes[k].test(query));
       if(found.includes("web") && found.some(k=>k==="pro"||k==="premium") && !/starter/.test(q)) found.splice(found.indexOf("web"),1);
       const add= /^(und|mit|plus|zusaetzlich|noch|dazu|inklusive)\b|\bdazu\b/.test(q);
@@ -132,11 +145,15 @@ export function newDialog(profile) {
       lastRequest=raw;pending="offer";
       return result("Mir liegen nur die regulären Zeiten für Samstag vor. Für deinen Wunschtag kann das Café die Öffnung bestätigen. Möchtest du einen Rückruf?",{action:"offer"});
     }
-    if(tableInquiry) {
-      lastRequest=raw;
-      const date=/\b(morgen|heute|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|[0-9]+ [0-9]+)\b/.test(q);
-      const people=/\b(fuer|zu) (ein\w*|zwei\w*|drei\w*|vier\w*|fuenf\w*|sechs|sieben|acht|\d+)\b|\b\d+ (leute|personen|gaeste)\b/.test(q);
-      const time=/\b\d+ (uhr|\d{2} uhr)\b/.test(q) || /\d{1,2}:\d{2}/.test(raw);
+    if(tableInquiry || (pending==="table" && topics.table && /\d|heute|morgen|\w+tag|mittwoch|personen|uhr|zwei|drei|vier|fuenf/.test(q) && !/offen|oeffnungs|geoeffnet|bezahlen|karte/.test(q))) {
+      const alongside=pending==="table" && !/\b(tisch|reservierung)\b/.test(q);
+      const bareCount=/^(eins?|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|\d{1,2})$/.test(q);
+      const entry=alongside && bareCount ? raw+" Personen" : raw;
+      lastRequest=alongside ? (lastRequest+" · "+entry).slice(0,480) : raw;
+      const details=normalize(lastRequest);
+      const date=/\b(morgen|heute|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/.test(details) || /\b\d{1,2}[./]\d{1,2}\b/.test(lastRequest);
+      const people=/\b(fuer|zu) (ein\w*|zwei\w*|drei\w*|vier\w*|fuenf\w*|sechs|sieben|acht|\d+)\b|\b(ein\w*|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|\d+) (leute|person\w*|gaeste)\b/.test(details);
+      const time=/\b\d+ (uhr|\d{2} uhr)\b/.test(details) || /\b([01]?\d|2[0-3]):[0-5]\d\b/.test(lastRequest);
       if(date && people && time) return result("Das Café muss den Tisch bestätigen. Soll ich eine Rückrufnotiz vorbereiten?",{action:"offer"});
       pending="table";
       const missing=[!date?"an welchem Tag":"",!time?"um wie viel Uhr":"",!people?"für wie viele Personen":""].filter(Boolean);

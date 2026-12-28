@@ -425,7 +425,7 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
 .cs-open-project .cs-device { position:absolute; bottom:2%; right:3%; }
 .cs-stage-view .cs-device { width:min(28svh,78vw,300px); padding:6px; margin:15px auto; }
 .cs-screen { display:block; position:relative; width:100%; height:100%; border-radius:14% / 7%; color:white; background-color:#101828; overflow:hidden; font:500 5.2cqw/1.35 Arial,sans-serif; }
-.cs-device[data-project=allegria] .cs-screen { background-position:81% center; background-size:auto 103%; }
+.cs-device[data-project=allegria] .cs-screen { background-position:81% center; background-size:auto 120%; }
 .cs-device[data-project=allegria] .cs-screen::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#10070055,#14060028,#100700cd); }
 .cs-mob-bar { display:flex; padding:6cqw 8cqw; justify-content:space-between; align-items:center; position:relative; font-size:7cqw; font-weight:600; }
 .cs-mob-bar i { width:9cqw; height:4cqw; border-block:1cqw solid white; }
@@ -484,3 +484,16 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
   .cs-form { padding:16px; }
   .cs-inline-link { white-space:normal; }
 }
+
+.studio.cs-document { min-height:100svh; background:radial-gradient(ellipse at 75% 0, #14203b 0, transparent 560px),#090d16; }
+.cs-document :is(header,main,footer) { width:min(91%,780px);margin:auto; }
+.cs-document :is(header,footer) { display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:28px 0; }
+.cs-document header { justify-content:space-between;border-bottom:1px solid #293247; }
+.cs-document main { padding:clamp(50px,7vw,98px) 0;color:#cad3e2;font-size:clamp(1rem,1.35vw,1.125rem);line-height:1.75;overflow-wrap:anywhere; }
+.cs-document footer { border-top:1px solid #293247; }
+.cs-document main h1 { font-size:clamp(2rem,7vw,4rem);color:#f5f7ff;margin:0 0 36px;line-height:1.12;letter-spacing:-.04em; }
+.cs-document main h2 { font-size:clamp(1.35rem,3vw,1.75rem);color:#f5f7ff;line-height:1.26;letter-spacing:-.02em;margin:40px 0 12px; }
+.cs-document main p {margin-bottom:18px}
+.cs-document address {font-style:normal}
+.cs-document main a:not(.cs-button) {color:#97d7ff;text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:440px){.cs-document header img{width:148px}.cs-document header{font-size:.875rem;gap:10px}}

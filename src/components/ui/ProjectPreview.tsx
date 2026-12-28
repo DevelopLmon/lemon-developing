@@ -19,7 +19,7 @@ export default function ProjectPreview() {
     syncMotion();
     reduced.addEventListener("change", syncMotion);
 
-    // The preview is hidden on phones. Only rotate while it is actually on screen.
+    // Only rotate while it is actually on screen.
     let onScreen = false;
     const syncVisibility = () => setVisible(onScreen && !document.hidden);
     const observer = new IntersectionObserver(([entry]) => {

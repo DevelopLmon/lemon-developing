@@ -59,7 +59,7 @@ const inputs = [
   ["phone", "Telefon", "tel", "tel"],
 ] as const;
 
-export default function Contact() {
+export default function Contact({ customerView = false }:{customerView?:boolean}) {
   const router = useRouter();
   const { choice, select, extras, toggle, clear, prices, topic, chooseTopic, replace } = useInquiry();
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "preview">("idle");
@@ -70,7 +70,7 @@ export default function Contact() {
 
   const formRef = useRef<HTMLFormElement>(null);
   const [officePreview, setOfficePreview] = useState<InquiryFields | null>(null);
-  const sampleMail = mailTestEnabled && officePreview ? testExample(officePreview, choice, extras) : null;
+  const sampleMail = !customerView && mailTestEnabled && officePreview ? testExample(officePreview, choice, extras) : null;
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -161,6 +161,11 @@ export default function Contact() {
     }
     setError("");
     if (preview) {
+      if (customerView) {
+        setStatus("saved");
+        clear();
+        return;
+      }
       setOfficePreview(fields);
       setStatus("preview");
       return;
@@ -204,8 +209,8 @@ export default function Contact() {
         <div className="cs-form">
           {status === "saved" ? (
             <div role="status">
-              <h3>Deine Anfrage ist angekommen.</h3>
-              <p>Wir melden uns bei dir, um die nächsten Schritte zu besprechen.</p>
+              <h3>{preview ? "Vorschau abgeschlossen." : "Deine Anfrage ist angekommen."}</h3>
+              <p>{preview ? "Die Eingaben waren gültig. Es wurde nichts gespeichert oder verschickt." : "Wir melden uns bei dir, um die nächsten Schritte zu besprechen."}</p>
               <button type="button" className="cs-button cs-outline" onClick={() => setStatus("idle")}>Weitere Anfrage</button>
             </div>
           ) : (
@@ -213,7 +218,7 @@ export default function Contact() {
               if (status === "preview") { setStatus("idle"); setOfficePreview(null); }
               if (error) setError("");
             }}>
-              {preview && (
+              {preview && !customerView && (
                 <div className="cs-demo cs-test-panel">
                   <p>{mailTestEnabled
                     ? "Testversion · Eigene Angaben bleiben im Browser. Nur das unveränderte Beispiel lässt sich als Testmail senden."
@@ -322,7 +327,7 @@ export default function Contact() {
                   </div>
                 )}
                 <button className="cs-button" disabled={loading} type="submit" hidden={preview && status === "preview" && !!officePreview}>
-                  {preview ? "Eingaben testen" : loading ? "Anfrage wird gespeichert …" : "Unverbindlich anfragen"}
+                  {preview && !customerView ? "Eingaben testen" : loading ? "Anfrage wird gespeichert …" : "Unverbindlich anfragen"}
                 </button>
               </fieldset>
             </form>

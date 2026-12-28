@@ -1,3 +1,6 @@
+import { allow } from "@/lib/requestGuard";
+import { mailDesign, subjects } from "@/lib/mailDesign";
+import { studio } from "@/lib/studio";
 import { prisma } from "@/lib/prisma";
 import { emailJsConfig, emailJsParams } from "@/lib/emailJs";
 import type { InquiryFields } from "@/lib/inquiry";
@@ -118,4 +121,38 @@ export function notifyOffice(id: string, fields: InquiryFields) {
 export async function testOfficeMail() {
   const result = await deliver();
   return result === "browser" ? { browserExample: example } : result;
+}
+
+// Explicit server-only opt-in. Never echo user-provided content into an auto-reply.
+export async function sendReceipt(id: string, address: string) {
+  if (process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1" || process.env.CONTACT_RECEIPTS_ENABLED !== "1") return "off";
+  const config = settings();
+  if (!config || config.kind === "browser") return "unconfirmed";
+  const to = address.trim().toLowerCase();
+  if (!mailbox.test(to) || to === studio.email || (config.kind === "resend" &&
+      [config.to.toLowerCase(), config.sender.toLowerCase()].includes(to))) return "skip";
+  const template = process.env.EMAILJS_RECEIPT_TEMPLATE_ID?.trim();
+  if (config.kind === "emailjs" && (!template || template === config.template ||
+      template === process.env.EMAILJS_PREVIEW_TEMPLATE_ID?.trim())) return "unconfirmed";
+  if (!await allow("receipt", to, 3600, 1)) return "skip";
+  if (config.kind === "emailjs") {
+    // EmailJS accepts at most one call per second for this service.
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method:"POST", cache:"no-store", redirect:"error", signal:AbortSignal.timeout(3500),
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ service_id:config.service, template_id:template, user_id:config.publicKey,
+        accessToken:config.privateKey, template_params:{ to_email:to } }),
+    });
+    return response.status === 200 && (await response.text()).trim() === "OK" ? "accepted" : "unconfirmed";
+  }
+  const response = await fetch("https://api.resend.com/emails", {
+    method:"POST", cache:"no-store", redirect:"error", signal:AbortSignal.timeout(3500),
+    headers:{ Authorization:"Bearer " + config.key, "Content-Type":"application/json", "Idempotency-Key":"receipt/" + id },
+    body:JSON.stringify({
+      from:config.sender, to:[to], reply_to:config.to, subject:subjects.receipt,
+      html:mailDesign("receipt"), text:"Vielen Dank für deine Anfrage bei CoreSites Studio. Wir haben deine Nachricht erhalten. Eine Buchung oder Terminbestätigung ist damit nicht verbunden.",
+    }),
+  });
+  return response.ok && typeof (await response.json())?.id === "string" ? "accepted" : "unconfirmed";
 }
