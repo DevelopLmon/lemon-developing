@@ -35,7 +35,7 @@ export default function OfficeMailTest({ mode }: { mode: "browser" | "emailjs" |
     <section className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <h2 className="font-semibold text-white">Bürobenachrichtigungen per E-Mail</h2>
       {mode === "inactive" ? (
-        <p className="mt-2 text-sm text-slate-300">Der Versand ist noch nicht vollständig eingerichtet. Gespeicherte Anfragen findest du unten.</p>
+        <p className="mt-2 text-sm text-slate-300">Der Versand ist noch nicht vollständig eingerichtet. Gespeicherte Anfragen findest du im Posteingang.</p>
       ) : (
         <>
           <p className="mt-2 text-sm text-slate-300">

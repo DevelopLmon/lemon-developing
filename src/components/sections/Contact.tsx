@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import MailPreview from "@/components/admin/MailPreview";
+import { stageDraft } from "@/lib/previewDraft";
 import { useInquiry } from "./InquiryProvider";
 import { euro, inquiryMessage, packages } from "@/lib/offers";
 import Estimate from "./Estimate";
@@ -56,6 +59,7 @@ const inputs = [
 ] as const;
 
 export default function Contact() {
+  const router = useRouter();
   const { choice, select, extras, toggle, clear, prices } = useInquiry();
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "preview">("idle");
   const [error, setError] = useState("");
@@ -221,6 +225,7 @@ export default function Contact() {
                     </svg>
                     Beispiel testen
                   </button>
+                  {preview && process.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE && <a className="cs-inbox-link" href="/vorschau/anfragen">Posteingang testen <span aria-hidden="true">→</span></a>}
                 </div>
               )}
               <fieldset disabled={loading}>
@@ -277,12 +282,19 @@ export default function Contact() {
                       <div><dt>E-Mail</dt><dd>{officePreview.email}</dd></div>
                     </dl>
                     {officePreview.message && <p className="cs-mail-text">{sampleMail?.message ?? officePreview.message}</p>}
+                    <div className="cs-mail-actions">
+                      <MailPreview fields={officePreview}/>
+                      {process.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE && <button className="cs-inbox-link" type="button" onClick={() => {
+                        stageDraft(officePreview);
+                        router.push("/vorschau/anfragen");
+                      }}>Im Posteingang ansehen <span aria-hidden="true">→</span></button>}
+                    </div>
                     <p role="status" aria-live="polite">
                       {!sampleMail ? "Diese Vorschau bleibt im Browser." :
                         delivery === "sending" ? "Testmail wird gesendet …" :
                         delivery === "accepted" ? "EmailJS hat die Testmail angenommen. Prüfe dein Testpostfach." :
                         delivery === "unknown" ? "Versand unbestätigt. Prüfe zuerst dein Testpostfach und das EmailJS-Protokoll." :
-                        "Der nächste Klick auf „Testmail senden“ schickt eine echte E-Mail an das Testpostfach. Es wird keine Kundenanfrage gespeichert."}
+                        "„Testmail senden“ nutzt die bisherige EmailJS-Testvorlage. Nur das Testpostfach erhält eine echte E-Mail."}
                     </p>
                     {sampleMail && delivery === "idle" && (
                       <button className="cs-button cs-test-send" type="button" onClick={sendSample}>

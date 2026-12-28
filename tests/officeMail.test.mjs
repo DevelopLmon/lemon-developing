@@ -240,3 +240,70 @@ test("Vorschau nutzt nur eine separate Testvorlage und lässt eigene Angaben im 
   f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "0";
   assert.equal(emailJsConfig().template, "template-test");
 });
+
+test("Posteingang trennt Paket und Finn-Rückruf von freiem Text", async t => {
+  const { load } = await fixture(t);
+  const { describeRequest, previewItems } = load("@/lib/inbox");
+  const { inquiryMessage } = load("@/lib/offers");
+  const note = "Beim bisherigen Anbieter fehlt die Galerie.\n\nKönnt ihr helfen?";
+  const combined = inquiryMessage("Pro", { chatbot: true, care: true },
+    "Rückruf gewünscht · morgen ab 10 Uhr\nAnliegen · " + note);
+  assert.deepEqual(describeRequest(combined), {
+    services: ["Paket Pro", "KI-Chatbot", "Monatliche Betreuung"], callback: "morgen ab 10 Uhr", note,
+  });
+  assert.equal(describeRequest("Paket Pro mit Änderungswunsch\n\n" + note).note, "Paket Pro mit Änderungswunsch\n\n" + note);
+  assert.equal(describeRequest(note).callback, "");
+  const rows = previewItems(Date.now());
+  assert.equal(rows.filter(row => describeRequest(row.message).callback).length, 2);
+  assert.equal(rows.every(row => row.email.endsWith("@example.invalid")), true);
+});
+
+test("Mailentwürfe schützen Bürodaten und übernehmen keine Eingaben ins Kunden-HTML", async t => {
+  const { load } = await fixture(t);
+  const { mailDesign } = load("@/lib/mailDesign");
+  const fields = { name: "Anna & Max", company: "Test", email: "private@example.invalid",
+    phone: "000 999", message: '<img src="x" onerror="alert(1)">\nGeheim' };
+  const rendered = mailDesign("office", fields);
+  assert.match(rendered, /Anna &amp; Max/);
+  assert.match(rendered, /&lt;img/);
+  assert.doesNotMatch(rendered, /<img src="x"/);
+  assert.match(mailDesign("office"), /{{from_email}}/);
+  assert.match(mailDesign("office"), /{{message}}/);
+  assert.doesNotMatch(mailDesign("receipt", fields), /Anna|private@|Geheim|000 999/);
+  assert.doesNotMatch(mailDesign("receipt"), /{{/);
+  assert.match(mailDesign("receipt"), /CoreSites Studio/);
+});
+
+test("Statuswechsel und Löschung nur in der Verwaltung, mit gültigem Status und außerhalb der Vorschau", async t => {
+  const f = await fixture(t);
+  const { PATCH, DELETE } = f.load("@/app/api/admin/anfragen/[id]/route");
+  const { id } = await (await f.submit()).json();
+  const ctx = { params: Promise.resolve({ id }) };
+  const update = (status, origin = "https://example.invalid") => PATCH(
+    new Request("https://example.invalid/api/admin/anfragen/" + id, {
+      method: "PATCH", headers: { origin }, body: JSON.stringify({ status }),
+    }), ctx);
+  const remove = () => DELETE(new Request("https://example.invalid/api/admin/anfragen/" + id, { method: "DELETE" }), ctx);
+  f.role = "CUSTOMER";
+  assert.equal((await update("ABGESCHLOSSEN")).status, 401);
+  assert.equal((await remove()).status, 401);
+  f.role = "ADMIN";
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "1";
+  assert.equal((await update("ABGESCHLOSSEN")).status, 403);
+  assert.equal((await remove()).status, 403);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "0";
+  for (const bad of [null, "__proto__", "unbekannt", ["NEU"], {set:"NEU"}]) {
+    assert.equal((await update(bad)).status, 400);
+  }
+  assert.equal((await update("NEU", "https://other.invalid")).status, 403);
+  assert.equal((await f.db.inquiry.findUnique({ where: { id } })).status, "NEU");
+  for (const status of ["IN_BEARBEITUNG", "ABGESCHLOSSEN", "NEU"]) {
+    assert.equal((await update(status)).status, 200);
+    assert.equal((await f.db.inquiry.findUnique({ where: { id } })).status, status);
+  }
+  assert.equal((await remove()).status, 200);
+  assert.equal((await remove()).status, 404);
+  assert.equal((await update("NEU")).status, 404);
+  assert.equal(await f.db.inquiry.count(), 0);
+  assert.equal(f.requests.length, 1);
+});

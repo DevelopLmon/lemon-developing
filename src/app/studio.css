@@ -360,3 +360,8 @@
 .cs-mail-preview .cs-mail-text { color:var(--cs-type); border-block:1px solid var(--cs-line); padding-block:16px; white-space:pre-wrap; font-size:1rem; }
 .cs-mail-preview [role=status] { font-size:.9rem; color:#9cddcc; margin:16px 0 12px; }
 .cs-mail-preview .cs-test-send { display:flex; width:100%; margin-bottom:12px; }
+.cs-mail-actions { display:flex; flex-wrap:wrap; gap:9px 16px; margin:18px 0; align-items:center; }
+.cs-inbox-link { display:inline-flex; padding:7px 0; align-items:center; min-height:42px; gap:9px; color:#addaff; font-size:.94rem; font-weight:600; }
+.cs-inbox-link span { font-size:1.15em; }
+.cs-inbox-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.cs-test-panel .cs-inbox-link { flex-basis:100%; border-top:1px solid #8bc7ff33; padding-bottom:0; }

@@ -1,60 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { stageKeys, stages, type InboxItem, type Stage } from "@/lib/inbox";
+import styles from "./Inbox.module.css";
 
-const STATUSES = [
-  { value: "NEU", label: "Neu" },
-  { value: "IN_BEARBEITUNG", label: "In Bearbeitung" },
-  { value: "ABGESCHLOSSEN", label: "Abgeschlossen" },
-];
-
-export default function InquiryActions({ id, currentStatus }: { id: string; currentStatus: string }) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  const updateStatus = async (status: string) => {
-    setLoading(true);
-    await fetch(`/api/admin/anfragen/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    setLoading(false);
-    router.refresh();
-  };
-
-  const deleteInquiry = async () => {
-    if (!confirm("Anfrage wirklich löschen?")) return;
-    setLoading(true);
-    await fetch(`/api/admin/anfragen/${id}`, { method: "DELETE" });
-    setLoading(false);
-    router.refresh();
-  };
-
+export default function InquiryActions({ item, demo, busy, onChange }: {
+  item: InboxItem; demo: boolean; busy: boolean;
+  onChange: (next: Stage | null) => void;
+}) {
+  const [confirm, setConfirm] = useState(false);
   return (
-    <div className="flex items-center gap-2">
-      <select
-        value={currentStatus}
-        disabled={loading}
-        onChange={(e) => updateStatus(e.target.value)}
-        className="text-xs px-2 py-1.5 rounded-lg outline-none cursor-pointer"
-        style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)", color: "#F0F0F8" }}
-      >
-        {STATUSES.map((s) => (
-          <option key={s.value} value={s.value} style={{ background: "#0A0A12" }}>{s.label}</option>
-        ))}
-      </select>
-      <button onClick={deleteInquiry} disabled={loading}
-        className="p-1.5 rounded-lg transition-colors"
-        style={{ color: "#8892A4" }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = "#f87171"; e.currentTarget.style.background = "rgba(239,68,68,0.1)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = "#8892A4"; e.currentTarget.style.background = "transparent"; }}
-        title="Löschen">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" />
+    <div className={styles.actions}>
+      <label className={styles.select} data-status={item.status}>
+        <span className="sr-only">Bearbeitungsstand</span>
+        <select value={item.status} disabled={busy} onChange={event => {
+          setConfirm(false);
+          onChange(event.target.value as Stage);
+        }}>
+          {stageKeys.map(key => <option key={key} value={key}>{stages[key]}</option>)}
+        </select>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button className={styles.trash} aria-label="Anfrage löschen" title="Anfrage löschen" type="button"
+        disabled={busy} aria-expanded={confirm} onClick={() => setConfirm(!confirm)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
         </svg>
       </button>
+      {confirm && <div role="group" aria-label="Löschen bestätigen" className={styles.confirm}>
+        <span>{demo ? "Aus dieser Vorschau entfernen?" : "Diese Anfrage endgültig löschen?"}</span>
+        <button type="button" disabled={busy} onClick={() => setConfirm(false)}>Abbrechen</button>
+        <button type="button" disabled={busy} onClick={() => onChange(null)}>Ja, löschen</button>
+      </div>}
     </div>
   );
 }

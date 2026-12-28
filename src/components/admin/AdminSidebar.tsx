@@ -64,14 +64,9 @@ export default function AdminSidebar({ user, onNavigate }: { user: { name?: stri
       style={{ background: "#0d0d18", borderRight: "1px solid rgba(255,255,255,0.07)" }}>
       {/* Logo */}
       <div className="px-5 py-5 flex items-center gap-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center font-heading font-black text-lg flex-shrink-0"
-          style={{ background: "linear-gradient(135deg, #109de6, #308fb8)", color: "#0A0A12" }}>
-          L
-        </div>
-        <div>
-          <p className="font-heading font-bold text-sm text-white leading-none">Admin</p>
-          <p className="text-[10px] mt-0.5" style={{ color: "#8892A4" }}>CoreSites-Studio</p>
-        </div>
+        <Link href="/admin" onClick={onNavigate} aria-label="CoreSites Studio Dashboard">
+          <img src="/coresites-studio.svg" width="173" height="32" alt="CoreSites Studio" />
+        </Link>
       </div>
 
       {/* Nav */}
@@ -80,7 +75,7 @@ export default function AdminSidebar({ user, onNavigate }: { user: { name?: stri
         <Link href="/" onClick={onNavigate}
           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs transition-all duration-200 w-full"
           style={{ color: "#8892A4", border: "1px solid rgba(255,255,255,0.06)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = "##3a96ed"; e.currentTarget.style.borderColor = "rgba(16,157,230,0.2)"; e.currentTarget.style.background = "rgba(16,157,230,0.05)"; }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "#3a96ed"; e.currentTarget.style.borderColor = "rgba(16,157,230,0.2)"; e.currentTarget.style.background = "rgba(16,157,230,0.05)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.color = "#8892A4"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"; e.currentTarget.style.background = "transparent"; }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M19 12H5M5 12l7 7M5 12l7-7" />

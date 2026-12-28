@@ -43,3 +43,10 @@ Nur falls Resend gewünscht ist, setze `RESEND_API_KEY` und `CONTACT_TO_EMAIL` i
 - Lokale Prüfung mit `node --test tests/*.test.mjs` nach Installation der Abhängigkeiten. Die Mailtests verwenden eine temporäre SQLite-Datenbank und einen simulierten Versanddienst.
 
 [EmailJS für Node.js](https://www.emailjs.com/docs/examples/nodejs/) · [EmailJS REST-API](https://www.emailjs.com/docs/rest-api/send/) · [Versandtest bei Vercel](https://blog.vercel.com/academy/build-and-launch-with-ai/prepare-email)
+
+## Posteingang und E-Mail-Entwürfe testen
+
+1. Öffne in der Vercel-Vorschau `/#kontakt`. Wähle ein Paket und klicke auf **Beispiel testen** und **Im Posteingang ansehen**. Das Beispiel erscheint als erster Eintrag mit dem Hinweis **Dein Test**. Bei einer eigenen Eingabe nutze **Eingaben testen**. Der Tab übergibt die Daten im Arbeitsspeicher. Ein Neuladen stellt die sechs Beispiele wieder her.
+2. Unter `/vorschau/anfragen` kannst du Rückrufe filtern, einen Eintrag auswählen, die Bearbeitung starten und abschließen. Du kannst einen Eintrag auch über das Statusmenü zurücksetzen. Die Vorschau arbeitet ohne Kundendatenbank. Im Live-Build liefert dieser Pfad 404. Die Verwaltung unter `/admin/anfragen` ist für Administratoren vorgesehen.
+3. **E-Mail-Entwürfe** öffnet die Vorschau für Büro und Kunden. **EmailJS-Vorlage kopieren** kopiert nur die jeweilige HTML-Vorlage. Die Bürovorlage enthält Platzhalter für die Formularfelder. Die Eingangsbestätigung enthält keine Angaben aus dem Formular. Beide Entwürfe sind unabhängig vom bisherigen Testversand.
+4. Vor einer späteren Freigabe die Erreichbarkeit von `https://coresites-studio.de/coresites-mail.png` prüfen oder die Bildadresse an die tatsächliche öffentliche Domain anpassen. Das Logo ist in der geschützten Vorschau nur über die lokale Bildadresse sichtbar. Die neuen Vorlagen zunächst getrennt mit eigenen Testadressen prüfen. Empfänger, Absender, notwendige Geschäftsangaben und Schutz vor missbräuchlichen Bestätigungs-E-Mails vor Aktivierung prüfen. Die bestehende Bürovorlage hat weiterhin einen festen Empfänger, die Testvorlage bleibt ohne automatische Antwort.
