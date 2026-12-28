@@ -1,5 +1,5 @@
 import { euro } from "@/lib/offers";
-import Core from "@/components/ui/Core";
+import ProjectPreview from "@/components/ui/ProjectPreview";
 
 export default function Hero({ starter }: { starter: number }) {
   return (
@@ -18,9 +18,12 @@ export default function Hero({ starter }: { starter: number }) {
             <a className="cs-button" href="#kontakt">Projekt anfragen</a>
             <a className="cs-button cs-outline" href="#portfolio">Projekte ansehen</a>
           </div>
-          <p className="cs-caption"><a href="#pakete">Website ab {euro(starter)} zzgl. MwSt.</a> · Erstgespräch kostenlos</p>
+          <p className="cs-caption">
+            <a href="#pakete">Website ab {euro(starter)} zzgl. MwSt.</a>
+            <span>Erstgespräch kostenlos</span>
+          </p>
         </div>
-        <Core />
+        <ProjectPreview />
       </div>
     </section>
   );
