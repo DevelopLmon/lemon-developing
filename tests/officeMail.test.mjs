@@ -116,7 +116,7 @@ test("Fehler verlieren keine Anfrage. Testabsender und falsche Empfänger bleibe
   assert.equal(f.requests.length, 1);
   delete f.env.CONTACT_FROM_EMAIL;
   delete f.env.CONTACT_TO_EMAIL;
-  assert.equal((await (await f.submit()).json()).legacyEmail, true);
+  assert.equal((await (await f.submit()).json()).legacyEmail, false);
   assert.equal(await f.db.inquiry.count(), 5);
 });
 
@@ -137,4 +137,61 @@ test("Ablehnung, unklare Antworten und Tagesgrenze lösen keine Zweitzustellung 
   await f.db.$executeRaw`UPDATE OfficeMailQuota SET day='1999-12-31' WHERE slot=0`;
   await f.submit();
   assert.equal(f.requests.length, 5);
+});
+
+function useEmailJs(f) {
+  delete f.env.CONTACT_FROM_EMAIL;
+  delete f.env.CONTACT_TO_EMAIL;
+  Object.assign(f.env, {
+    NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: "template-test", NEXT_PUBLIC_EMAILJS_SERVICE_ID: "service-test",
+    NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: "public-test",
+  });
+}
+
+test("Browsermodus gibt nur Admins das feste Beispiel nach Bestätigung zurück", async t => {
+  const f = await fixture(t);
+  useEmailJs(f);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "1";
+  assert.equal((await f.submit()).status, 403);
+  assert.match(await f.sendExample(true), /anmelden/);
+  f.role = "ADMIN";
+  assert.match(await f.sendExample(), /Empfänger/);
+  const { browserExample } = await f.sendExample(true);
+  assert.match(browserExample.name, /TEST/);
+  assert.match(browserExample.message, /Mittwoch ab 14 Uhr/);
+  assert.equal(browserExample.email, "erika@example.invalid");
+  assert.equal(await f.db.inquiry.count(), 0);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "0";
+  assert.equal((await (await f.submit()).json()).legacyEmail, true);
+  assert.equal(await f.db.inquiry.count(), 1);
+  assert.equal(f.requests.length, 0);
+});
+
+test("EmailJS mit privatem Schlüssel sendet nur über den Server", async t => {
+  const f = await fixture(t);
+  useEmailJs(f);
+  f.env.EMAILJS_PRIVATE_KEY = "private-test";
+  f.role = "ADMIN";
+  f.response = () => new Response("OK");
+  assert.match(await f.sendExample(), /Empfänger/);
+  assert.match(await f.sendExample(true), /angenommen/);
+  assert.match(f.requests[0].data.template_params.message, /TEST/);
+  const result = await (await f.submit({ to_email: "ignore@example.invalid" })).json();
+  assert.equal(result.legacyEmail, false);
+  assert.equal(JSON.stringify(result).includes("private-test"), false);
+  const { data, url } = f.requests[1];
+  assert.equal(url, "https://api.emailjs.com/api/v1.0/email/send");
+  assert.equal(data.accessToken, "private-test");
+  assert.equal(data.service_id, "service-test");
+  assert.equal(data.template_id, "template-test");
+  assert.equal(data.user_id, "public-test");
+  assert.deepEqual(data.template_params, {
+    from_email: "guest@example.invalid", from_name: "Test", company: "", phone: "000 000",
+    message: "Paket Starter\n\nRückruf gewünscht · Mittwoch ab 14 Uhr",
+  });
+  f.response = () => new Response("Forbidden", { status: 403 });
+  assert.equal((await (await f.submit()).json()).legacyEmail, false);
+  assert.match(await f.sendExample(true), /unbestätigt/);
+  assert.equal(f.requests.length, 4);
+  assert.equal(await f.db.inquiry.count(), 2);
 });

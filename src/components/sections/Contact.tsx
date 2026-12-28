@@ -5,7 +5,8 @@ import { useInquiry } from "./InquiryProvider";
 import { euro, inquiryMessage, packages } from "@/lib/offers";
 import Estimate from "./Estimate";
 import { limits, readInquiry, saveInquiry } from "@/lib/inquiry";
-import emailjs from "@emailjs/browser";
+import { emailJsParams } from "@/lib/emailJs";
+import { sendBrowserMail } from "@/lib/browserMail";
 
 const contactMethods = [
   {
@@ -59,6 +60,34 @@ export default function Contact() {
   const loading = status === "saving";
 
   const formRef = useRef<HTMLFormElement>(null);
+  const [officePreview, setOfficePreview] = useState<ReturnType<typeof emailJsParams> | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setOfficePreview(null);
+  }, [choice, extras.chatbot, extras.care]);
+
+  useEffect(() => {
+    if (!officePreview || status !== "preview") return;
+    previewRef.current?.focus({ preventScroll: true });
+    previewRef.current?.scrollIntoView({ block: "center" });
+  }, [officePreview, status]);
+
+  function tryExample() {
+    const form = formRef.current;
+    if (!preview || !form) return;
+    // Keep previously typed data and any callback already prepared by Finn.
+    const example = {
+      name: "Erika Beispiel", email: "erika@example.invalid",
+      company: "Musterbetrieb", phone: "000 000000",
+      message: "Rückruf gewünscht · Mittwoch ab 14 Uhr\nAnliegen · Wir möchten unsere Website erneuern.",
+    };
+    for (const [key, value] of Object.entries(example)) {
+      const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement;
+      if (!field.value.trim()) field.value = value;
+    }
+    form.requestSubmit();
+  }
 
   useEffect(() => {
     function receive(event: Event) {
@@ -91,7 +120,7 @@ export default function Contact() {
       event.preventDefault();
       setStatus("idle");
       setError("");
-      const target = event.type === "finn-callback" ? email : form.querySelector("button");
+      const target = event.type === "finn-callback" ? email : form.querySelector<HTMLButtonElement>(".cs-options button");
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "center" });
     }
@@ -115,6 +144,7 @@ export default function Contact() {
     }
     setError("");
     if (preview) {
+      setOfficePreview(emailJsParams(fields));
       setStatus("preview");
       return;
     }
@@ -132,18 +162,10 @@ export default function Contact() {
 
     // Keep an existing EmailJS setup only until server delivery is configured.
     if (!legacyEmail) return;
-    const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-    const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-    const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-    if (service && template && key) {
-      const { name, email, phone, company, message } = fields;
-      try {
-        await emailjs.send(service, template, {
-          from_name: name, from_email: email, phone, company, message,
-        }, key);
-      } catch {
-        console.warn("Anfrage gespeichert. E-Mail-Benachrichtigung nicht bestätigt.");
-      }
+    try {
+      await sendBrowserMail(fields);
+    } catch {
+      console.warn("Anfrage gespeichert. E-Mail-Benachrichtigung nicht bestätigt.");
     }
   }
 
@@ -171,10 +193,22 @@ export default function Contact() {
             </div>
           ) : (
             <form ref={formRef} method="post" onSubmit={handleSubmit} onChange={() => {
-              if (status === "preview") setStatus("idle");
+              if (status === "preview") { setStatus("idle"); setOfficePreview(null); }
               if (error) setError("");
             }}>
-              {preview && <p className="cs-demo">Testversion · Nutze Beispieldaten. Das Formular speichert und versendet hier nichts.</p>}
+              {preview && (
+                <div className="cs-demo cs-test-panel">
+                  <p>Testversion · Nutze Beispieldaten. Das Formular speichert und versendet hier nichts.</p>
+                  <button type="button" className="cs-sample" onClick={tryExample}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="3" />
+                      <path d="m4 7 8 6 8-6" />
+                    </svg>
+                    Beispiel testen
+                  </button>
+                </div>
+              )}
               <fieldset disabled={loading}>
                 <legend className="sr-only">Projektanfrage</legend>
                 <div className="cs-pick">
@@ -183,7 +217,7 @@ export default function Contact() {
                     {(["", ...packages] as const).map(item =>
                       <button key={item} type="button" onClick={() => {
                         select(item);
-                        if (status === "preview") setStatus("idle");
+                        if (status === "preview") { setStatus("idle"); setOfficePreview(null); }
                       }} aria-pressed={choice === item}>{item || (extras.chatbot || extras.care ? "Kein Paket" : "Noch offen")}</button>
                     )}
                   </div>
@@ -218,8 +252,28 @@ export default function Contact() {
                 </label>
                 <p className="cs-note">* Pflichtfelder · <a href={preview ? "/datenschutz.html" : "/datenschutz"} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a></p>
                 {error && <p role="alert">{error}</p>}
-                {status === "preview" && <p className="cs-demo" role="status">Die Angaben sind gültig. Im Test wurde nichts verschickt.</p>}
-                <button className="cs-button" disabled={loading} type="submit">
+                {preview && status === "preview" && officePreview && (
+                  <div ref={previewRef} className="cs-mail-preview" tabIndex={-1} role="region" aria-labelledby="office-title">
+                    <div className="cs-kicker">E-Mail-Vorschau</div>
+                    <h3 id="office-title">Neue Projektanfrage</h3>
+                    <dl>
+                      <div><dt>Name</dt><dd>{officePreview.from_name}</dd></div>
+                      <div><dt>Betrieb</dt><dd>{officePreview.company || "Keine Angabe"}</dd></div>
+                      <div><dt>Telefon</dt><dd>{officePreview.phone || "Keine Angabe"}</dd></div>
+                      <div><dt>E-Mail</dt><dd>{officePreview.from_email}</dd></div>
+                    </dl>
+                    {officePreview.message && <p className="cs-mail-text">{officePreview.message}</p>}
+                    <p role="status">Im Test wurde nichts verschickt.</p>
+                    <button className="cs-sample" type="button" onClick={() => {
+                      setOfficePreview(null);
+                      setStatus("idle");
+                      const target = formRef.current?.querySelector<HTMLInputElement>("input[name=name]");
+                      target?.focus({ preventScroll: true });
+                      target?.scrollIntoView({ block: "center" });
+                    }}>Angaben bearbeiten</button>
+                  </div>
+                )}
+                <button className="cs-button" disabled={loading} type="submit" hidden={preview && status === "preview" && !!officePreview}>
                   {preview ? "Eingaben testen" : loading ? "Anfrage wird gespeichert …" : "Unverbindlich anfragen"}
                 </button>
               </fieldset>

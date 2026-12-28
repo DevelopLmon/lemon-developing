@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { emailJsConfig, emailJsParams } from "@/lib/emailJs";
 import type { InquiryFields } from "@/lib/inquiry";
 
 // This module must only be imported by server routes and server components.
@@ -11,15 +12,21 @@ function settings() {
   const key = process.env.RESEND_API_KEY?.trim() || "";
   const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1";
   const sender = from || (preview ? testSender : "");
-  const ready = Boolean(key && mailbox.test(to) && mailbox.test(sender) &&
-    (preview || !sender.toLowerCase().endsWith("@resend.dev")));
-  return { to, sender, key, ready, preview, legacy: !from && !to };
+  // Explicit Resend settings take precedence. Never switch providers on error.
+  if (from || to) {
+    if (!key || !mailbox.test(to) || !mailbox.test(sender) ||
+        (!preview && sender.toLowerCase().endsWith("@resend.dev"))) return null;
+    return { kind: "resend" as const, to, sender, key };
+  }
+  const emailJs = emailJsConfig();
+  if (!emailJs) return null;
+  const privateKey = process.env.EMAILJS_PRIVATE_KEY?.trim();
+  if (privateKey) return { kind: "emailjs" as const, ...emailJs, privateKey };
+  return { kind: "browser" as const };
 }
 
 export function officeMailStatus() {
-  const { ready, preview } = settings();
-  if (!ready) return "inactive";
-  return preview ? "test" : "active";
+  return settings()?.kind ?? "inactive";
 }
 
 // One atomic daily allowance across server instances. A failed send still counts.
@@ -39,9 +46,9 @@ async function reserve(test: boolean) {
 }
 
 const example: InquiryFields = {
-  name: "Erika Beispiel", email: "erika@example.invalid", phone: "000 000000",
+  name: "[TEST] Erika Beispiel", email: "erika@example.invalid", phone: "000 000000",
   company: "Musterbetrieb",
-  message: "Paket Starter · KI-Chatbot · Monatliche Betreuung\n\nRückruf gewünscht · Mittwoch ab 14 Uhr\nAnliegen · Neue Website mit Chatbot",
+  message: "[TEST] CoreSites Studio – alle Angaben sind erfunden. Bitte niemanden kontaktieren.\n\nPaket Starter · KI-Chatbot · Monatliche Betreuung\n\nRückruf gewünscht · Mittwoch ab 14 Uhr\nAnliegen · Neue Website mit Chatbot",
 };
 
 function officeText(fields: InquiryFields, id: string, test: boolean) {
@@ -62,14 +69,27 @@ function officeText(fields: InquiryFields, id: string, test: boolean) {
 
 // Only a saved inquiry may supply contact data. The admin test accepts no input.
 async function deliver(lead?: { id: string; fields: InquiryFields }) {
-  const { to, sender, key, ready, preview, legacy } = settings();
-  if (lead && preview) return "blocked";
-  if (lead && legacy) return "legacy";
-  if (!ready) return "inactive";
+  if (lead && process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1") return "blocked";
+  const config = settings();
+  if (!config) return "inactive";
+  if (lead && config.kind === "browser") return "legacy";
   const test = !lead;
   const fields = lead?.fields ?? example;
   try {
     if (!await reserve(test)) return "limit";
+    if (config.kind === "browser") return "browser";
+    if (config.kind === "emailjs") {
+      const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_id: config.service, template_id: config.template, user_id: config.publicKey,
+          accessToken: config.privateKey, template_params: emailJsParams(fields),
+        }),
+      });
+      return response.status === 200 && (await response.text()).trim() === "OK" ? "accepted" : "unconfirmed";
+    }
+    const { to, sender, key } = config;
     const id = lead?.id ?? crypto.randomUUID();
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000),
@@ -95,6 +115,7 @@ export function notifyOffice(id: string, fields: InquiryFields) {
   return deliver({ id, fields });
 }
 
-export function testOfficeMail() {
-  return deliver();
+export async function testOfficeMail() {
+  const result = await deliver();
+  return result === "browser" ? { browserExample: example } : result;
 }

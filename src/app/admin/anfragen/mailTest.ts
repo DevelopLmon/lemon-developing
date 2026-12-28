@@ -1,14 +1,20 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { testOfficeMail } from "@/lib/officeMail";
+import { officeMailStatus, testOfficeMail } from "@/lib/officeMail";
 
-export async function sendExample() {
+export async function sendExample(checkedTemplate = false) {
   const session = await auth();
   if ((session?.user as { role?: string } | undefined)?.role !== "ADMIN") {
     return "Bitte als Administrator anmelden.";
   }
-  switch (await testOfficeMail()) {
+  const mode = officeMailStatus();
+  if ((mode === "browser" || mode === "emailjs") && checkedTemplate !== true) {
+    return "Bitte prüfe zuerst die Empfänger und die automatische Antwort der EmailJS-Vorlage.";
+  }
+  const result = await testOfficeMail();
+  if (typeof result === "object") return result;
+  switch (result) {
     case "accepted":
       return "Der Maildienst hat den Test angenommen. Prüfe Posteingang und Spamordner.";
     case "limit":

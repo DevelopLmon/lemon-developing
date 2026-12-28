@@ -344,3 +344,18 @@
   .cs-addon-title h3 { font-size:1.18rem; }
   .cs-addon-title { gap:8px; }
 }
+
+/* Private preview of the same fields supplied to the office template. */
+.cs-test-panel { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; }
+.cs-test-panel p { color:inherit; flex:1 1 220px; }
+.cs-sample { display:inline-flex; align-items:center; justify-content:center; gap:9px; color:#bde2ff; border:1px solid #86caff65; border-radius:11px; padding:9px 13px; min-height:44px; font-size:.94rem; font-weight:600; }
+.cs-sample:hover { background:#5589de22; }
+.cs-form .cs-button[hidden] { display:none; }
+.cs-mail-preview { min-width:0; padding:clamp(16px,3vw,26px); border:1px solid #78bdff55; border-radius:18px; background:linear-gradient(145deg,#13233b,#0d1323 70%); overflow-wrap:anywhere; scroll-margin-block:110px 40px; }
+.cs-mail-preview .cs-kicker { margin-bottom:12px; }
+.cs-mail-preview dl { display:grid; gap:9px; margin:18px 0; font-size:.97rem; }
+.cs-mail-preview dl div { display:grid; grid-template-columns:5em minmax(0,1fr); gap:8px; }
+.cs-mail-preview dt { color:var(--cs-mid); }
+.cs-mail-preview dd { margin:0; }
+.cs-mail-preview .cs-mail-text { color:var(--cs-type); border-block:1px solid var(--cs-line); padding-block:16px; white-space:pre-wrap; font-size:1rem; }
+.cs-mail-preview [role=status] { font-size:.9rem; color:#9cddcc; margin:16px 0 12px; }
