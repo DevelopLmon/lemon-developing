@@ -4,8 +4,9 @@ import { useState, useRef, useEffect, type FormEvent } from "react";
 import { useInquiry } from "./InquiryProvider";
 import { euro, inquiryMessage, packages } from "@/lib/offers";
 import Estimate from "./Estimate";
-import { limits, readInquiry, saveInquiry } from "@/lib/inquiry";
-import { emailJsParams } from "@/lib/emailJs";
+import { limits, readInquiry, saveInquiry, type InquiryFields } from "@/lib/inquiry";
+import { emailJsConfig } from "@/lib/emailJs";
+import { contactExample, testExample } from "@/lib/contactExample";
 import { sendBrowserMail } from "@/lib/browserMail";
 
 const contactMethods = [
@@ -46,6 +47,7 @@ const contactMethods = [
 ];
 
 const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1";
+const mailTestEnabled = preview && !!emailJsConfig();
 const inputs = [
   ["name", "Name", "text", "name"],
   ["email", "E-Mail", "email", "email"],
@@ -57,10 +59,13 @@ export default function Contact() {
   const { choice, select, extras, toggle, clear, prices } = useInquiry();
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "preview">("idle");
   const [error, setError] = useState("");
-  const loading = status === "saving";
+  const [delivery, setDelivery] = useState<"idle" | "sending" | "accepted" | "unknown">("idle");
+  const testStarted = useRef(false);
+  const loading = status === "saving" || delivery === "sending";
 
   const formRef = useRef<HTMLFormElement>(null);
-  const [officePreview, setOfficePreview] = useState<ReturnType<typeof emailJsParams> | null>(null);
+  const [officePreview, setOfficePreview] = useState<InquiryFields | null>(null);
+  const sampleMail = mailTestEnabled && officePreview ? testExample(officePreview, choice, extras) : null;
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -75,18 +80,25 @@ export default function Contact() {
 
   function tryExample() {
     const form = formRef.current;
-    if (!preview || !form) return;
+    if (!preview || !form || loading) return;
     // Keep previously typed data and any callback already prepared by Finn.
-    const example = {
-      name: "Erika Beispiel", email: "erika@example.invalid",
-      company: "Musterbetrieb", phone: "000 000000",
-      message: "Rückruf gewünscht · Mittwoch ab 14 Uhr\nAnliegen · Wir möchten unsere Website erneuern.",
-    };
-    for (const [key, value] of Object.entries(example)) {
+    for (const [key, value] of Object.entries(contactExample)) {
       const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement;
       if (!field.value.trim()) field.value = value;
     }
     form.requestSubmit();
+  }
+
+  async function sendSample() {
+    if (!sampleMail || loading || testStarted.current) return;
+    testStarted.current = true;
+    setDelivery("sending");
+    try {
+      await sendBrowserMail(sampleMail);
+      setDelivery("accepted");
+    } catch {
+      setDelivery("unknown");
+    }
   }
 
   useEffect(() => {
@@ -144,7 +156,7 @@ export default function Contact() {
     }
     setError("");
     if (preview) {
-      setOfficePreview(emailJsParams(fields));
+      setOfficePreview(fields);
       setStatus("preview");
       return;
     }
@@ -198,8 +210,10 @@ export default function Contact() {
             }}>
               {preview && (
                 <div className="cs-demo cs-test-panel">
-                  <p>Testversion · Nutze Beispieldaten. Das Formular speichert und versendet hier nichts.</p>
-                  <button type="button" className="cs-sample" onClick={tryExample}>
+                  <p>{mailTestEnabled
+                    ? "Testversion · Eigene Angaben bleiben im Browser. Nur das unveränderte Beispiel lässt sich als Testmail senden."
+                    : "Testversion · Nutze Beispieldaten. Das Formular speichert und versendet hier nichts."}</p>
+                  <button type="button" className="cs-sample" disabled={loading} onClick={tryExample}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="14" rx="3" />
@@ -257,13 +271,24 @@ export default function Contact() {
                     <div className="cs-kicker">E-Mail-Vorschau</div>
                     <h3 id="office-title">Neue Projektanfrage</h3>
                     <dl>
-                      <div><dt>Name</dt><dd>{officePreview.from_name}</dd></div>
+                      <div><dt>Name</dt><dd>{officePreview.name}</dd></div>
                       <div><dt>Betrieb</dt><dd>{officePreview.company || "Keine Angabe"}</dd></div>
                       <div><dt>Telefon</dt><dd>{officePreview.phone || "Keine Angabe"}</dd></div>
-                      <div><dt>E-Mail</dt><dd>{officePreview.from_email}</dd></div>
+                      <div><dt>E-Mail</dt><dd>{officePreview.email}</dd></div>
                     </dl>
-                    {officePreview.message && <p className="cs-mail-text">{officePreview.message}</p>}
-                    <p role="status">Im Test wurde nichts verschickt.</p>
+                    {officePreview.message && <p className="cs-mail-text">{sampleMail?.message ?? officePreview.message}</p>}
+                    <p role="status" aria-live="polite">
+                      {!sampleMail ? "Diese Vorschau bleibt im Browser." :
+                        delivery === "sending" ? "Testmail wird gesendet …" :
+                        delivery === "accepted" ? "EmailJS hat die Testmail angenommen. Prüfe dein Testpostfach." :
+                        delivery === "unknown" ? "Versand unbestätigt. Prüfe zuerst dein Testpostfach und das EmailJS-Protokoll." :
+                        "Der nächste Klick auf „Testmail senden“ schickt eine echte E-Mail an das Testpostfach. Es wird keine Kundenanfrage gespeichert."}
+                    </p>
+                    {sampleMail && delivery === "idle" && (
+                      <button className="cs-button cs-test-send" type="button" onClick={sendSample}>
+                        Testmail senden
+                      </button>
+                    )}
                     <button className="cs-sample" type="button" onClick={() => {
                       setOfficePreview(null);
                       setStatus("idle");

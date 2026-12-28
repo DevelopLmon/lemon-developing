@@ -359,3 +359,4 @@
 .cs-mail-preview dd { margin:0; }
 .cs-mail-preview .cs-mail-text { color:var(--cs-type); border-block:1px solid var(--cs-line); padding-block:16px; white-space:pre-wrap; font-size:1rem; }
 .cs-mail-preview [role=status] { font-size:.9rem; color:#9cddcc; margin:16px 0 12px; }
+.cs-mail-preview .cs-test-send { display:flex; width:100%; margin-bottom:12px; }

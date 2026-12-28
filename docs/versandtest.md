@@ -1,17 +1,26 @@
-# CoreSites Studio – die erste Testmail
+# CoreSites Studio – Versand prüfen
 
-Öffne die Next.js-Vorschau des Testzweigs auf Vercel. Die statische Designvorschau enthält keinen Adminbereich. Für den Test brauchst du einen Adminzugang und eine beschreibbare Datenbank. Das öffentliche Vorschauformular bleibt gesperrt.
+## Kontaktformular in der geschützten Vercel-Vorschau
+
+1. Öffne den Zweig `test/coresites-finn-v3` auf Vercel und gehe zu **Kontakt**. Die Vorschau ist für das Projektteam bestimmt. Lass den Vercel-Anmeldeschutz eingeschaltet und erstelle für den Test keine öffentlichen Freigabelinks.
+2. Wähle bei Bedarf ein Paket und Zusatzleistungen. Klicke im leeren Formular auf **Beispiel testen**. Die Seite zeigt dir die Nachricht, ohne sie zu versenden. Eigene Angaben und Rückrufnotizen von Finn bleiben erhalten und sperren den Versand, wenn sie vom festen Beispiel abweichen.
+3. Kontrolliere die separate Testvorlage in EmailJS wie unten beschrieben. Klicke anschließend einmal auf **Testmail senden**. Der Browser schickt das markierte Beispiel direkt über EmailJS. Das Formular legt keinen Kundeneintrag an. Kontrolliere den Eingang im Testpostfach. Bei unklarer Rückmeldung zuerst das Versandprotokoll prüfen.
+
+Die Testvorlage wird über `EMAILJS_PREVIEW_TEMPLATE_ID` in Vercel nur für diesen Vorschauzweig hinterlegt. Ihre öffentliche Kennung wird beim Build an den Browser übergeben. Sie muss sich von der Standardvorlage unterscheiden. Bei fehlender oder identischer Kennung bleibt der EmailJS-Versand in der Vorschau aus. Änderungen erfordern eine neue Bereitstellung. Die statische Designvorschau versendet keine E-Mails.
+
+Die Sperre gegen Doppelklicks gilt für die geöffnete Seite. Sie ersetzt weder den Zugriffsschutz von Vercel noch die Versandlimits von EmailJS. Die Kundenspeicherung unter `/api/kontakt` bleibt in der Vorschau gesperrt.
 
 ## Vorhandenes EmailJS nutzen
 
-1. Prüfe in Vercel unter **Settings → Environment Variables** die drei öffentlichen Kennungen `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` und `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. Falls du eine neue Kennung brauchst, lege sie nur für **Preview** und den Zweig `test/coresites-finn-v3` an. Ändere keine gemeinsam mit der öffentlichen Seite genutzte Vorlage für einen Test.
+1. Prüfe in Vercel unter **Settings → Environment Variables** die öffentlichen Kennungen `NEXT_PUBLIC_EMAILJS_SERVICE_ID` und `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. Die Standardvorlage `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` bleibt für die Live-Seite reserviert.
 2. Prüfe im [EmailJS-Dashboard](https://dashboard.emailjs.com/) unter **Email Templates** die passende Vorlage. In **To Email** muss ausschließlich deine feste Büroadresse stehen. Lass **Cc** und **Bcc** leer und prüfe, dass keine automatische Antwort oder Weiterleitung eingerichtet ist. Kundenadressen gehören nur in **Reply To** und in den Text. Der Browser kann die Empfänger der Vorlage nicht überprüfen.
-3. Verwende die Felder unten. Die Testdaten tragen die Markierung **[TEST]** in Name und Nachricht. Der Betreff richtet sich nach der Vorlage.
-4. Öffne in der Vercel-Vorschau **Admin → Anfragen**. Prüfe den angezeigten Versandweg, bestätige die Vorlagenprüfung und wähle einmal **Testmail senden**. Kontrolliere Posteingang und Spamordner. Die Meldung „angenommen“ bestätigt nur den Empfang durch den Versanddienst. Bei Problemen erst im Versandprotokoll nachsehen.
+3. Verwende die Felder unten. Die Testnachricht trägt die Markierung **[TEST]**. Der Betreff richtet sich nach der Vorlage.
+4. Für den separaten Test unter **Admin → Anfragen** brauchst du Adminzugang und eine beschreibbare Datenbank. Prüfe den angezeigten Versandweg und die Vorlage vor dem Versand. Die Meldung „angenommen“ bestätigt nur den Empfang durch den Versanddienst.
 
 | Feld in EmailJS | Inhalt |
 | --- | --- |
 | `{{from_name}}` | Name |
+| `{{time}}` | Zeitpunkt des Versands in deutscher Ortszeit |
 | `{{from_email}}` | E-Mail-Adresse für Antworten |
 | `{{company}}` | Betrieb |
 | `{{phone}}` | Telefonnummer |

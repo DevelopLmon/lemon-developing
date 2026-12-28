@@ -7,8 +7,15 @@ const preview = process.env.VERCEL_ENV === "preview" ||
   process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1" ||
   (process.env.VERCEL_ENV !== "production" && process.env.NEXT_PUBLIC_STUDIO_PREVIEW !== "0");
 
+// Only this Vercel-authenticated preview may use the separate public template ID.
+// Never expose credentials here. The other preview builds stay offline.
+const mailTest = process.env.VERCEL_ENV === "preview" &&
+  process.env.VERCEL_GIT_COMMIT_REF === "test/coresites-finn-v3";
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_STUDIO_PREVIEW: preview ? "1" : "0" },
+  env: {
+    NEXT_PUBLIC_STUDIO_PREVIEW: preview ? "1" : "0",
+    NEXT_PUBLIC_STUDIO_TEST_TEMPLATE: mailTest ? process.env.EMAILJS_PREVIEW_TEMPLATE_ID?.trim() || "" : "",
+  },
   async rewrites() {
     // The exported static demo and a Next.js preview share the same legal links.
     return preview ? [

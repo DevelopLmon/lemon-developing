@@ -18,10 +18,13 @@ async function fixture(t) {
     CONTACT_TO_EMAIL: "office@example.invalid", CONTACT_FROM_EMAIL: "forms@example.invalid",
   };
   const ctx = { env, requests: [], role: null, response: () => Response.json({ id: "fake" }) };
-  const modules = new Map([["@/lib/auth", { auth: async () => ({ user: { role: ctx.role } }) }]]);
+  const modules = new Map([
+    ["@/lib/auth", { auth: async () => ({ user: { role: ctx.role } }) }],
+    ["@emailjs/browser", { default: { send: async (...args) => ctx.requests.push(args) } }],
+  ]);
   function load(name) {
-    if (!name.startsWith("@/")) return require(name);
     if (modules.has(name)) return modules.get(name);
+    if (!name.startsWith("@/")) return require(name);
     const file = new URL("../src/" + name.slice(2) + ".ts", import.meta.url);
     const source = ts.transpileModule(readFileSync(file, "utf8"), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -49,6 +52,7 @@ async function fixture(t) {
       phone: "000 000", message: "Paket Starter\n\nRückruf gewünscht · Mittwoch ab 14 Uhr", ...extra }),
   }));
   ctx.sendExample = load("@/app/admin/anfragen/mailTest").sendExample;
+  ctx.load = load;
   return ctx;
 }
 
@@ -144,6 +148,7 @@ function useEmailJs(f) {
   delete f.env.CONTACT_TO_EMAIL;
   Object.assign(f.env, {
     NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: "template-test", NEXT_PUBLIC_EMAILJS_SERVICE_ID: "service-test",
+    NEXT_PUBLIC_STUDIO_TEST_TEMPLATE: "template-preview",
     NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: "public-test",
   });
 }
@@ -185,13 +190,53 @@ test("EmailJS mit privatem Schlüssel sendet nur über den Server", async t => {
   assert.equal(data.service_id, "service-test");
   assert.equal(data.template_id, "template-test");
   assert.equal(data.user_id, "public-test");
+  assert.match(data.template_params.time, /\d{2}:\d{2}/);
   assert.deepEqual(data.template_params, {
     from_email: "guest@example.invalid", from_name: "Test", company: "", phone: "000 000",
     message: "Paket Starter\n\nRückruf gewünscht · Mittwoch ab 14 Uhr",
+    time: data.template_params.time,
   });
   f.response = () => new Response("Forbidden", { status: 403 });
   assert.equal((await (await f.submit()).json()).legacyEmail, false);
   assert.match(await f.sendExample(true), /unbestätigt/);
   assert.equal(f.requests.length, 4);
   assert.equal(await f.db.inquiry.count(), 2);
+});
+
+test("Vorschau nutzt nur eine separate Testvorlage und lässt eigene Angaben im Browser", async t => {
+  const f = await fixture(t);
+  useEmailJs(f);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "1";
+  const { contactExample, testExample } = f.load("@/lib/contactExample");
+  const { inquiryMessage } = f.load("@/lib/offers");
+  const { sendBrowserMail } = f.load("@/lib/browserMail");
+  const { emailJsConfig } = f.load("@/lib/emailJs");
+  const extras = { chatbot: true, care: true };
+  const fields = { ...contactExample, message: inquiryMessage("Starter", extras, contactExample.message) };
+  const sample = testExample(fields, "Starter", extras);
+  assert.ok(sample);
+  for (const key of Object.keys(fields)) {
+    assert.equal(testExample({ ...fields, [key]: "Eigene Angabe" }, "Starter", extras), null);
+  }
+  assert.equal(testExample(fields, "Pro", extras), null);
+  assert.equal(testExample(fields, "Fremder Text", extras), null);
+  for (const value of [undefined, "", "template-test"]) {
+    f.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE = value;
+    assert.equal(emailJsConfig(), null);
+    await assert.rejects(sendBrowserMail(sample));
+  }
+  assert.equal(f.requests.length, 0);
+  f.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE = "template-preview";
+  await sendBrowserMail(sample);
+  assert.equal(f.requests.length, 1);
+  const [service, template, params, key] = f.requests[0];
+  assert.deepEqual([service, template, key], ["service-test", "template-preview", "public-test"]);
+  assert.equal(params.from_email, contactExample.email);
+  assert.match(params.message, /^\[TEST\].*Kontaktformular/);
+  assert.match(params.message, /Paket Starter.*KI-Chatbot.*Monatliche Betreuung/);
+  assert.match(params.message, /Mittwoch ab 14 Uhr/);
+  assert.equal(params.to_email, undefined);
+  assert.equal(await f.db.inquiry.count(), 0);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW = "0";
+  assert.equal(emailJsConfig().template, "template-test");
 });
