@@ -225,7 +225,7 @@
   .cs-footer .cs-wrap { flex-wrap:wrap; }
 }
 @media (max-width: 760px) {
-  .cs-top { background:#080b14; }
+  .cs-top { background:#080b14; backdrop-filter:none; }
   .cs-stage { display:block; min-height:0; padding-block:clamp(32px,8vw,46px) clamp(24px,6vw,36px); }
   .cs-intro { text-align:center; }
   .cs-intro .cs-kicker,.cs-buttons,.cs-intro .cs-caption { justify-content:center; }
@@ -305,6 +305,10 @@
 @media (prefers-reduced-motion:no-preference) {
   @keyframes cs-reveal { from { opacity:.08; translate:0 10px; } to { opacity:1; translate:0; } }
   .cs-revealed { animation:cs-reveal .48s cubic-bezier(.2,.65,.3,1); }
+  @media (pointer:coarse) {
+    @keyframes cs-fade { from { opacity:.65; } to { opacity:1; } }
+    .cs-revealed { animation:cs-fade .25s ease-out; }
+  }
   @keyframes cs-drift { to { transform:translate(-5%,3%); opacity:.82; } }
   .cs-showcase::before { animation:cs-drift 20s ease-in-out infinite alternate paused; }
   .cs-showcase[data-moving=true]::before { animation-play-state:running; }
@@ -393,8 +397,20 @@
 .cs-inline-link { color:#a0d8ff; text-underline-offset:4px; text-decoration:underline; white-space:nowrap; }
 .cs-inline-link:hover { color:white; }
 .cs-finn-stage .cs-caption { padding-left:1rem; border-left:2px solid #639ddc88; max-width:42ch; }
-.cs-finn-stage finn-chat { display:block; min-width:0; }
-.cs-finn-stage finn-chat:not(:defined) { min-height:340px; padding:24px; }
+.cs-finn-stage finn-chat {
+  /* Reserve the same space before and after the shadow widget loads. */
+  --finn-height:clamp(530px,70vh,620px);
+  display:block; min-width:0; height:var(--finn-height);
+}
+.cs-finn-stage finn-chat:not(:defined) { padding:24px; }
+@media (max-width:1010px), (pointer:coarse) {
+  /* Browser bars and the keyboard can change viewport height mid-gesture. */
+  .cs-finn-stage finn-chat { --finn-height:580px; }
+}
+@media (max-width:385px) {
+  /* Narrow screens need another line for the greeting and suggestions. */
+  .cs-finn-stage finn-chat { --finn-height:620px; }
+}
 @media (max-width:760px) {
   .cs-addon-grid { grid-template-columns:1fr; }
   .cs-quote { align-items:stretch; flex-direction:column; gap:15px; padding:19px; }
