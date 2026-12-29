@@ -13,7 +13,7 @@ export default function ProjectPreview() {
 
   useEffect(() => {
     const element = panel.current;
-    if (!element) return;
+    if (!element || projects.length < 2) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion = () => setPlaying(!reduced.matches);
     syncMotion();
@@ -36,7 +36,7 @@ export default function ProjectPreview() {
   }, []);
 
   useEffect(() => {
-    if (!playing || !visible || hovered) return;
+    if (projects.length < 2 || !playing || !visible || hovered) return;
     const timer = window.setInterval(() => {
       setActive(i => (i + 1) % projects.length);
     }, 7000);
@@ -67,12 +67,12 @@ export default function ProjectPreview() {
           {projects.map((project, index) => (
             <Image key={project.url} src={project.image} alt={active === index ? project.alt : ""} priority={index === 0} data-current={active === index}
               fetchPriority={index === 0 ? "high" : "low"}
-              width={955} height={540} sizes="(max-width: 760px) 90vw, (max-width: 1350px) 44vw, 560px"
+              width={1520} height={855} sizes="(max-width: 760px) 90vw, (max-width: 1350px) 44vw, 560px"
               unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"} />
           ))}
         </span>
       </a>
-      <div className="cs-preview-controls">
+      {projects.length > 1 && <div className="cs-preview-controls">
         {projects.map((project, index) => (
           <button key={project.url} type="button" aria-pressed={active === index}
             onFocus={() => setPlaying(false)}
@@ -86,7 +86,7 @@ export default function ProjectPreview() {
             {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M4 2.5 13 8l-9 5.5Z" />}
           </svg>
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

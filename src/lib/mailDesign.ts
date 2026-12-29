@@ -31,7 +31,8 @@ export function mailDesign(kind: Letter, preview?: InquiryFields) {
     <div style="background:#eff5ff;padding:18px;border-radius:12px;margin:18px 0 0">
       <strong style="font-size:13px;color:#365486">Projekt und Wünsche</strong>
       <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px">${value("message", "message")}</div>
-    </div>` : `
+    </div>
+    ${preview ? "" : `<p style="margin:18px 0 0"><a href="${siteUrl}/admin/anfragen" style="color:#244078">Anfragen öffnen</a></p>`}` : `
     <p style="margin:0 0 18px">Vielen Dank für deine Nachricht. Wir schauen uns deine Anfrage an und melden uns persönlich bei dir.</p>
     <div style="background:#eff5ff;padding:18px;border-radius:12px">
       <strong style="color:#244078">Wie geht es weiter?</strong>

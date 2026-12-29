@@ -9,7 +9,7 @@ import styles from "@/components/admin/Inbox.module.css";
 
 export default async function AdminAnfragen() {
   const session = await auth();
-  if (!session?.user || (session.user as { role?: string }).role !== "ADMIN") redirect("/login?type=admin");
+  if (!session?.user || (session.user as { role?: string }).role !== "ADMIN") redirect("/login?type=admin&next=anfragen");
   const demo = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1";
   const items: InboxItem[] = demo ? previewItems(Date.now()) :
     (await prisma.inquiry.findMany({ orderBy: { createdAt: "desc" } })).map(item => ({

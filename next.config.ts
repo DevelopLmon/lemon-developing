@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { siteUrl } from "./src/lib/studio";
 
 // Preview deployments keep contact submissions and paid AI disabled.
 // Outside Vercel, local tests also default to preview unless explicitly opted out.
@@ -13,6 +14,9 @@ const mailTest = process.env.VERCEL_ENV === "preview" &&
   process.env.VERCEL_GIT_COMMIT_REF === "test/coresites-finn-v3";
 const nextConfig: NextConfig = {
   env: {
+    // Public origin only. Never bundle any secrets. Keep local and preview origins separate.
+    ...(process.env.VERCEL_ENV === "production" && !preview
+      ? { AUTH_URL: siteUrl, NEXTAUTH_URL: siteUrl } : {}),
     NEXT_PUBLIC_STUDIO_PREVIEW: preview ? "1" : "0",
     NEXT_PUBLIC_STUDIO_TEST_TEMPLATE: mailTest ? process.env.EMAILJS_PREVIEW_TEMPLATE_ID?.trim() || "" : "",
   },

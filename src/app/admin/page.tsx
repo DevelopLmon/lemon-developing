@@ -1,3 +1,4 @@
+import { describeRequest } from "@/lib/inbox";
 import LinkArrow from "@/components/ui/LinkArrow";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -56,7 +57,11 @@ export default async function AdminDashboard() {
               <div key={inq.id} className="flex items-center justify-between py-3"
                 style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
                 <div>
-                  <p className="text-sm font-semibold text-white">{inq.name}</p>
+                  <p className="text-sm font-semibold text-white">{inq.name}
+                    {inq.status !== "ABGESCHLOSSEN" && describeRequest(inq.message ?? "").callback && (
+                      <span className="ml-2 inline-block rounded-full bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-200">Rückruf</span>
+                    )}
+                  </p>
                   <p className="text-xs mt-0.5" style={{ color: "#8892A4" }}>{inq.email} {inq.company ? `· ${inq.company}` : ""}</p>
                 </div>
                 <div className="flex items-center gap-3">
