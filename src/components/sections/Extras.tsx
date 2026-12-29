@@ -31,8 +31,8 @@ export default function Extras() {
               <li>Test vor dem Start und Kontaktlink für offene Fragen</li>
             </ul>
             <p className="cs-note">Der Preis gilt für die Einrichtung. Mögliche laufende Gebühren des KI-Anbieters klären wir vorab. Buchungssysteme kalkulieren wir separat.</p>
-            <button type="button" className="cs-button cs-outline" aria-label="KI-Chatbot auswählen" aria-pressed={extras.chatbot} onClick={() => toggle("chatbot")}>
-              {extras.chatbot ? "Ausgewählt · entfernen" : "KI-Chatbot auswählen"}
+            <button type="button" className="cs-button cs-outline" aria-pressed={extras.chatbot} onClick={() => toggle("chatbot")}>
+              {extras.chatbot ? "KI-Chatbot entfernen" : "KI-Chatbot auswählen"}
             </button>
           </article>
           <article data-selected={extras.care}>
@@ -50,8 +50,8 @@ export default function Extras() {
               <li>Kurzer Bericht über die erledigten Arbeiten</li>
             </ul>
             <p className="cs-note">Bei einer neuen Website beginnt die Betreuung erst nach dem enthaltenen Support oder der Wartung. Größere Umbauten vereinbaren wir separat.</p>
-            <button type="button" className="cs-button cs-outline" aria-label="Betreuung auswählen" aria-pressed={extras.care} onClick={() => toggle("care")}>
-              {extras.care ? "Ausgewählt · entfernen" : "Betreuung auswählen"}
+            <button type="button" className="cs-button cs-outline" aria-pressed={extras.care} onClick={() => toggle("care")}>
+              {extras.care ? "Betreuung entfernen" : "Betreuung auswählen"}
             </button>
           </article>
         </div>

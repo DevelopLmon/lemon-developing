@@ -40,10 +40,7 @@ export default function Portfolio() {
         <div className="cs-work">
           {projects.map(project => (
             <article key={project.key}>
-              <button type="button" className="cs-open-project" aria-haspopup="dialog"
-                aria-label={project.title + " vergrößern"} onClick={() => {
-                  setSelected(project); setMobile(false); dialog.current?.showModal();
-                }}>
+              <div className="cs-project-cover">
                 <span className="cs-window">
                   <span className="cs-chrome" aria-hidden="true">
                     <i /><i /><i /><span>Demo · {project.type}</span>
@@ -55,15 +52,20 @@ export default function Portfolio() {
                   </span>
                 </span>
                 <Phone project={project}/>
-                <span className="cs-zoom" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <circle cx="10" cy="10" r="7" /><path d="M15 15L22 22M6 10h8M10 6v8"/>
-                  </svg>
-                </span>
-              </button>
+                <button type="button" className="cs-open-project" aria-haspopup="dialog"
+                  aria-label={project.title + " vergrößern"} onClick={() => {
+                    setSelected(project); setMobile(false); dialog.current?.showModal();
+                  }}>
+                  <span className="cs-zoom" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <circle cx="10" cy="10" r="7" /><path d="M15 15L22 22M6 10h8M10 6v8"/>
+                    </svg>
+                  </span>
+                </button>
+              </div>
               <div className="cs-worktitle">
                 <h3>{project.title}</h3>
-                <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " als Demo öffnen"}>Demo öffnen <LinkArrow /></a>
+                <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={"Demo öffnen für " + project.title}>Demo öffnen <LinkArrow /></a>
               </div>
               <p>{project.goal}</p>
               <Disclosure className="cs-case" title="Einblick ins Projekt">

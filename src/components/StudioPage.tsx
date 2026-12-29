@@ -9,6 +9,7 @@ export function Address() {
 }
 
 export default function StudioPage({ title, children, label = "CoreSites Studio" }:{title:string;children:ReactNode;label?:string}) {
+  const suffix = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1" ? ".html" : "";
   return (
     <div className="studio cs-document">
       <header><a href="/"><Image src="/coresites-studio.svg" width={196} height={36} alt="CoreSites Studio zur Startseite" /></a>
@@ -18,8 +19,8 @@ export default function StudioPage({ title, children, label = "CoreSites Studio"
         <h1>{title}</h1>
         {children}
       </main>
-      <footer><a className="cs-inline-link" href="/impressum">Impressum</a>
-        <a className="cs-inline-link" href="/datenschutz">Datenschutz</a>
+      <footer><a className="cs-inline-link" href={"/impressum" + suffix}>Impressum</a>
+        <a className="cs-inline-link" href={"/datenschutz" + suffix}>Datenschutz</a>
         <a className="cs-inline-link" href="/#kontakt">Kontakt</a></footer>
     </div>
   );

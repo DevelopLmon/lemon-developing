@@ -60,6 +60,7 @@
 }
 .cs-stage { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 51fr) minmax(0, 46fr); gap: 3%; min-height: clamp(580px, 47vw, 702px); padding-block: 70px; }
 .cs-intro { z-index: 1; }
+.cs-location svg { flex: none; }
 .cs-intro h1 span { color: #89bdff; background: linear-gradient(100deg,#74deff 0%,#72a5ff 47%,#bc8fff 98%); background-clip: text; -webkit-text-fill-color: transparent; padding-right: .04em; }
 .cs-lead { font-size: clamp(1.06rem, 1.38vw, 1.24rem); max-width: 46ch; margin-top: 1.5rem; }
 .cs-intro .cs-lead { max-width: min(95%,46ch); }
@@ -73,7 +74,8 @@
 .cs-first { padding-top: clamp(48px, 4vw,64px); }
 .cs-work, .cs-steps, .cs-prices { display: grid; gap: var(--cs-gap); margin-top: clamp(28px, 3.55vw, 48px); }
 .cs-work { grid-template-columns: repeat(2, minmax(0,1fr)); }
-.cs-open-project { display: block; position: relative; width: 100%; border-radius: 18px; cursor: zoom-in; }
+.cs-project-cover { display: block; position: relative; width: 100%; }
+.cs-open-project { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 18px; cursor: zoom-in; }
 .cs-window { display:block; background: linear-gradient(115deg,#212939,#141724); overflow: hidden; border-radius: 18px; border: 1px solid #d6e6ff2b; transition: border-color .25s; }
 .cs-chrome { display: flex; gap: 6px; align-items: center; padding: 12px 18px; font-size: .875rem; color: #c2cde1; }
 .cs-chrome i { width: 7px; height: 7px; border-radius: 50%; background: #8f9bb579; }
@@ -224,12 +226,17 @@
 }
 @media (max-width: 760px) {
   .cs-top { background:#080b14; }
-  .cs-stage { display:block; min-height:0; padding-block:clamp(28px,7vw,46px) clamp(24px,6vw,36px); }
+  .cs-stage { display:block; min-height:0; padding-block:clamp(32px,8vw,46px) clamp(24px,6vw,36px); }
   .cs-intro { text-align:center; }
   .cs-intro .cs-kicker,.cs-buttons,.cs-intro .cs-caption { justify-content:center; }
   .cs-intro .cs-lead { margin:16px auto 0; max-width:42ch; line-height:1.48; }
   .studio h1 { font-size:clamp(1.95rem,9.25vw,4.2rem); }
-  .cs-intro .cs-kicker { font-size:.81rem; margin-bottom:14px; }
+  .cs-intro .cs-location {
+    font-size:.875rem; line-height:1.55; letter-spacing:.055em;
+    color:#a0daff; margin:0 auto 16px; gap:.45rem;
+    scroll-margin-top:calc(96px + env(safe-area-inset-top, 0px));
+  }
+  .cs-location svg { width:20px; height:20px; }
   .cs-intro .cs-caption { margin-top:16px; }
   .cs-showcase { width:min(100%,520px); margin:28px auto 0; }
   .cs-hero { background:radial-gradient(ellipse at 50% 40%,#13204596 0,transparent 72%); }
@@ -304,11 +311,15 @@
   @keyframes cs-check { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
   .cs-confirm.cs-checked path { animation:cs-check .32s ease-out; }
   @keyframes cs-enter { from { transform: translateY(14px); opacity:.5; } to { transform:none; opacity:1; } }
-  .cs-intro > * { animation: cs-enter .55s both cubic-bezier(.15,.55,.3,1); }
+  /* Always paint the region at its final position, even during launch on iOS. */
+  .cs-intro > :not(.cs-location) { animation: cs-enter .55s both cubic-bezier(.15,.55,.3,1); }
   .cs-intro > :nth-child(2) { animation-delay:.06s; }
   .cs-intro > :nth-child(3) { animation-delay:.12s; }
   .cs-intro > :nth-child(n+4) { animation-delay:.18s; }
-  .cs-showcase { animation:cs-enter .65s .12s both ease-out; }
+  /* The first mobile frame is visible immediately. Slide transitions still run. */
+  @media (min-width:761px) {
+    .cs-showcase { animation:cs-enter .65s .12s both ease-out; }
+  }
   .cs-showcase .cs-frame img { mix-blend-mode:plus-lighter; transition:opacity .58s ease-in-out; }
   .cs-preview-title span { transition:opacity .16s ease-out; }
   .cs-preview-title [data-current=true] { transition-delay:.16s; }
@@ -470,7 +481,7 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
 .cs-stage-view img { max-height:66svh; }
 .cs-device { display:block; container-type:inline-size; width:24%; aspect-ratio: .515; background:#070914; border:2px solid #647089;
   border-radius:17% / 9%; box-shadow:0 12px 32px #000a; padding:1%; text-align:left; font-size:initial; }
-.cs-open-project .cs-device { position:absolute; bottom:2%; right:3%; }
+.cs-project-cover .cs-device { position:absolute; bottom:2%; right:3%; }
 .cs-stage-view .cs-device { width:min(28svh,78vw,300px); padding:6px; margin:15px auto; }
 .cs-screen { display:block; position:relative; width:100%; height:100%; border-radius:14% / 7%; color:white; background-color:#101828; overflow:hidden; font:500 5.2cqw/1.35 Arial,sans-serif; }
 .cs-device[data-project=allegria] .cs-screen { background-position:81% center; background-size:auto 120%; }
@@ -504,7 +515,7 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
 .cs-form textarea::placeholder { color:#a0aec4; }
 @media (max-width:1010px) {
   .cs-service-grid,.cs-foot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .cs-bar nav { max-height:calc(100svh - 76px); overflow:auto; overscroll-behavior:contain; }
+  .cs-bar nav { max-height:calc(100svh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow:auto; overscroll-behavior:contain; }
   .cs-bar nav a[aria-current]::after { inset:50% 5px auto auto; width:7px; height:7px; border-radius:50%; }
   .cs-price-guide { grid-template-columns:1fr; }
   .cs-stage { gap:3%; }

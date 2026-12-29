@@ -17,7 +17,7 @@ export default function Finn({ online, customerView = false }: { online: boolean
           <h2 id="finn-title">Frag Finn.</h2>
           <p className="cs-lead">Wie viel kostet eine Website mit Chatbot? Frag in deinen eigenen Worten und ändere deine Auswahl im Gespräch.</p>
           <p className="cs-lead">Wechsle zur fiktiven Café-Demo und frag nach einem Tisch für vier. So könnte Finn auf deiner Website aussehen.</p>
-          <p className="cs-caption">Finn erkennt das Thema auf deinem Gerät und antwortet mit hinterlegten Informationen. {preview && !customerView ? "Nutze nur Beispieldaten. Die Vorschau verschickt keine Anfragen." : "Der Chat verschickt keine Anfrage von selbst."} {online && !preview && "Nur auf deinen Klick geht eine einzelne offene Frage an OpenAI. Bitte lasse persönliche Daten weg."} <a className="cs-inline-link" href="/datenschutz#finn">Datenschutz bei Finn</a></p>
+          <p className="cs-caption">Finn erkennt das Thema auf deinem Gerät und antwortet mit hinterlegten Informationen. {preview && !customerView ? "Nutze nur Beispieldaten. Die Vorschau verschickt keine Anfragen." : "Der Chat verschickt keine Anfrage von selbst."} {online && !preview && "Nur auf deinen Klick geht eine einzelne offene Frage an OpenAI. Bitte lasse persönliche Daten weg."} <a className="cs-inline-link" href={preview ? "/datenschutz.html#finn" : "/datenschutz#finn"}>Datenschutz bei Finn</a></p>
         </div>
         {unavailable ?
           <p>Finn konnte nicht geladen werden. <a className="cs-inline-link" href="#kontakt">Zum Kontaktformular</a></p> :

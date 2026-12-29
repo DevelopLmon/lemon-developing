@@ -48,7 +48,7 @@ export default function ProjectPreview() {
   return (
     <div className="cs-showcase" ref={panel} data-moving={playing && visible && !hovered} role="group" aria-label="Projektvorschau">
       <a className="cs-window" href={current.url} target="_blank" rel="noopener noreferrer"
-        aria-label={current.title + " als Demo in einem neuen Tab öffnen"}
+        aria-label={"Demo · " + current.title + " in einem neuen Tab öffnen"}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         onFocus={() => setPlaying(false)}>
         <span className="cs-chrome" aria-hidden="true">
@@ -66,6 +66,7 @@ export default function ProjectPreview() {
         <span className="cs-frame">
           {projects.map((project, index) => (
             <Image key={project.url} src={project.image} alt={active === index ? project.alt : ""} priority={index === 0} data-current={active === index}
+              fetchPriority={index === 0 ? "high" : "low"}
               width={955} height={540} sizes="(max-width: 760px) 90vw, (max-width: 1350px) 44vw, 560px"
               unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"} />
           ))}
