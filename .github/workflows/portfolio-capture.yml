@@ -19,11 +19,11 @@ jobs:
             const browser = await chromium.launch({channel:'chrome'});
             try {
               for(const [width,height,kind] of [[1520,855,'desktop'],[390,812,'mobil']]) {
-                const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:width<600?2:1,locale:'de-DE'});
+                const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:width<600?2:1,locale:'en-US'});
                 await page.goto('https://pony-mud-30754269.figma.site/',{waitUntil:'domcontentloaded'});
                 await page.getByRole('heading',{name:'Bademühlen',exact:true,level:1}).waitFor();
                 const close=page.getByRole('button',{name:'Close',exact:true});
-                if(await close.count()) await close.first().click();
+                await close.first().click({timeout:15000});
                 await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('img[alt="Bademühlen"]').decode()});
                 await page.waitForTimeout(2800);
                 const shot=await page.screenshot();
