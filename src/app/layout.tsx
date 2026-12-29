@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const title = "Webdesign & KI-Chatbots in Zeven | CoreSites Studio";
-const description = "Websites, KI-Chatbots und Betreuung für lokale Unternehmen in Zeven und Umgebung. Schau dir zwei Demos an und vereinbare ein kostenloses Erstgespräch.";
+const description = "Websites, KI-Chatbots und Betreuung für lokale Unternehmen in Zeven und Umgebung. Entdecke die Bademühlen-Demo und vereinbare ein kostenloses Erstgespräch.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

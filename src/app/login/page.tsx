@@ -38,7 +38,9 @@ function LoginForm() {
     const session = await sessionRes.json();
     const role = session?.user?.role;
 
-    router.push(role === "ADMIN" ? "/admin" : "/portal");
+    // Only allow known in-app destinations after login.
+    const adminTarget = params.get("next") === "anfragen" ? "/admin/anfragen" : "/admin";
+    router.replace(role === "ADMIN" ? adminTarget : "/portal");
   };
 
   const isAdmin = type === "admin";

@@ -1,18 +1,11 @@
 export const projects = [
   {
-    key: "allegria", title: "Pizzeria Allegria", type: "Gastronomie",
-    goal: "Gäste sollen schon auf dem Weg ins Restaurant entscheiden können, was sie bestellen und wie sie einen Tisch anfragen.",
-    feature: "Die Speisekarte und der Weg zur Reservierung stehen direkt im ersten Bild. Warme Farben und große Fotos greifen die Atmosphäre der Pizzeria auf.",
-    url: "https://pizzeria-allegria.vercel.app/",
-    image: "/portfolio/allegria.webp", large: "/portfolio/allegria.jpg",
-    alt: "Demo der Pizzeria Allegria mit Pizza aus dem Ofen, Speisekarte und Tischanfrage",
-  },
-  {
     key: "bademuehlen", title: "Bademühlen", type: "Dorfleben",
-    goal: "Menschen aus dem Dorf und Besucher sollen Termine, Anlaufstellen und Ausflugsziele schnell finden.",
-    feature: "Die Startseite führt vom Blick auf den Mühlenteich direkt zu den Themen des Ortes. Ein Kalender bündelt Veranstaltungen, die Karte erleichtert die Anfahrt.",
-    url: "https://www.bademuehlen.com",
-    image: "/portfolio/bademuehlen.webp", large: "/portfolio/bademuehlen.jpg",
-    alt: "Demo der Dorfseite Bademühlen mit Mühlenteich und Zugängen zu Geschichte, Natur und Veranstaltungen",
+    goal: "Wann findet das nächste Dorffest statt? Wo beginnt der Wanderweg? Die Demo zeigt, wie Einwohner und Gäste sich rund um Bademühlen orientieren können.",
+    feature: "Vom Mühlenteich führt die Startseite zur Geschichte des Ortes und zu Ausflugszielen. Der Kalender bündelt Termine. Unter „Natur & Wandern“ finden Besucher Ideen für ihren nächsten Spaziergang.",
+    url: "https://pony-mud-30754269.figma.site/",
+    image: "/portfolio/bademuehlen-desktop.webp",
+    phone: "/portfolio/bademuehlen-mobil.webp",
+    alt: "Startseite der Bademühlen-Demo mit Blick über den Mühlenteich und Navigation zu Kalender, Natur und Geschichte",
   },
 ];

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { describeRequest, stageKeys, stages, type InboxItem, type Stage } from "@/lib/inbox";
+import { callbackMention, describeRequest, stageKeys, stages, type InboxItem, type Stage } from "@/lib/inbox";
 import { takeDraft } from "@/lib/previewDraft";
 import InquiryActions from "./InquiryActions";
 import MailPreview from "./MailPreview";
@@ -207,7 +207,8 @@ export default function InquiryInbox({ initial, demo, standalone = false }: {
                 ? <a href={"tel:" + number}>{current.phone}</a> : <span>{current.phone}</span>}</div>}
             </div>
             {current.callback && <div className={s.reminder}>
-              <Icon name="phone"/><div><strong>Rückruf gewünscht</strong><span>{current.callback}</span></div>
+              <Icon name="phone"/><div><strong>{current.callback === callbackMention ? "Rückruf" : "Rückruf gewünscht"}</strong>
+                <span>{current.callback}{!current.phone && " · Kein Telefon im Kontaktfeld"}</span></div>
             </div>}
             {current.services.length > 0 && <div className={s.services}>
               <h3>Gewünschte Leistungen</h3>

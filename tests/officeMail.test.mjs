@@ -255,6 +255,15 @@ test("Posteingang trennt Paket und Finn-Rückruf von freiem Text", async t => {
   });
   assert.equal(describeRequest("Paket Pro mit Änderungswunsch\n\n" + note).note, "Paket Pro mit Änderungswunsch\n\n" + note);
   assert.equal(describeRequest(note).callback, "");
+  for (const free of ["Rückruf", "Bitte um rückruf!", "Termin?\n\nRÜCKRUF ab 15 Uhr", "Rueckruf", "Ru\u0308ckruf", "Ein Rückruf wäre toll."]) {
+    const parsed = describeRequest("Thema · Website\n\nPaket Pro\n\n" + free);
+    assert.deepEqual(parsed.services, ["Website", "Paket Pro"]);
+    assert.ok(parsed.callback);
+    assert.equal(parsed.note, free);
+  }
+  for (const other of ["Rückrufnummer", "Produktrückruf", "", "Angebot bitte", "Rückrufe"]) {
+    assert.equal(describeRequest(other).callback, "");
+  }
   const rows = previewItems(Date.now());
   assert.equal(rows.filter(row => describeRequest(row.message).callback).length, 2);
   assert.equal(rows.every(row => row.email.endsWith("@example.invalid")), true);
@@ -271,6 +280,8 @@ test("Mailentwürfe schützen Bürodaten und übernehmen keine Eingaben ins Kund
   assert.doesNotMatch(rendered, /<img src="x"/);
   assert.match(mailDesign("office"), /{{from_email}}/);
   assert.match(mailDesign("office"), /{{message}}/);
+  assert.ok(mailDesign("office").includes("https://www.coresites-studio.de/admin/anfragen"));
+  assert.ok(!mailDesign("receipt").includes("/admin/"));
   assert.doesNotMatch(mailDesign("receipt", fields), /Anna|private@|Geheim|000 999/);
   assert.doesNotMatch(mailDesign("receipt"), /{{/);
   assert.match(mailDesign("receipt"), /CoreSites Studio/);
