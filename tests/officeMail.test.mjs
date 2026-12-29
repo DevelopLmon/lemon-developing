@@ -19,6 +19,8 @@ async function fixture(t) {
   };
   const ctx = { env, requests: [], role: null, response: () => Response.json({ id: "fake" }) };
   const modules = new Map([
+    ["next/cache", { revalidatePath: () => {} }],
+    ["sharp", { default: require("sharp") }],
     ["@/lib/auth", { auth: async () => ({ user: { role: ctx.role } }) }],
     ["@emailjs/browser", { default: { send: async (...args) => ctx.requests.push(args) } }],
   ]);
@@ -358,4 +360,38 @@ test("EmailJS nutzt für Bestätigungen ausschließlich die separate Vorlage", a
   await f.submit();
   assert.equal(f.requests[2].data.template_id,"receipt-only");
   assert.deepEqual(f.requests[2].data.template_params,{to_email:"guest@example.invalid"});
+});
+
+test("Das runde Profilbild kommt nur über die Verwaltung auf die Live-Seite", async t => {
+  const f=await fixture(t);
+  await f.db.$executeRawUnsafe("CREATE TABLE SiteContent(id TEXT PRIMARY KEY NOT NULL, key TEXT UNIQUE NOT NULL, label TEXT NOT NULL, section TEXT NOT NULL, value TEXT NOT NULL, updatedAt DATETIME NOT NULL)");
+  const {POST}=f.load("@/app/api/admin/portraet/route");
+  const {publishedPortrait}=f.load("@/lib/studioPortrait");
+  const send=(photo,origin="https://example.invalid")=>POST(new Request("https://example.invalid/api/admin/portraet",{
+    method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({photo})
+  }));
+  const sharp=require("sharp");
+  const sample=await sharp({create:{width:240,height:240,channels:3,background:"#85cdff"}}).withMetadata().jpeg().toBuffer();
+  const data="data:image/jpeg;base64,"+sample.toString("base64");
+  assert.equal(await publishedPortrait(),null);
+  for (const role of [null,"CUSTOMER"]) {
+    f.role=role;
+    assert.equal((await send(data)).status,403);
+  }
+  f.role="ADMIN";
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW="1";
+  assert.equal((await send(data)).status,404);
+  f.env.NEXT_PUBLIC_STUDIO_PREVIEW="0";
+  assert.equal((await send(data,"https://other.invalid")).status,403);
+  assert.equal((await send("data:image/jpeg;base64,/9j/AAAA")).status,400);
+  assert.equal((await send(data)).status,200);
+  const stored=await publishedPortrait();
+  assert.match(stored,/^data:image\/webp;base64,/);
+  const img=await sharp(Buffer.from(stored.split(",")[1],"base64")).metadata();
+  assert.equal(img.width,240);
+  assert.equal(img.height,240);
+  assert.equal(img.exif,undefined);
+  assert.equal((await send(null)).status,200);
+  assert.equal(await publishedPortrait(),null);
+  assert.equal(f.requests.length,0);
 });

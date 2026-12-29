@@ -1,6 +1,8 @@
+import { publishedPortrait } from "@/lib/studioPortrait";
 import { studio } from "@/lib/studio";
 
-export default function About() {
+export default async function About() {
+  const photo = await publishedPortrait();
   return (
     <section id="ueber-uns" className="cs-section cs-about" aria-labelledby="about-title">
       <div className="cs-wrap cs-split">
@@ -8,7 +10,9 @@ export default function About() {
           <p className="cs-kicker">Über uns</p>
           <h2 id="about-title">Moin, ich bin Leon.</h2>
           <div className="cs-founder">
-            <span aria-hidden="true">LS</span>
+            <span data-photo={!!photo}>
+              <img src={photo || "/core.svg"} width={72} height={72} alt={photo ? "Porträt von " + studio.owner : ""} loading="lazy" decoding="async" />
+            </span>
             <div><strong>{studio.owner}</strong><p>Gründer von CoreSites Studio · Zeven</p></div>
           </div>
         </div>

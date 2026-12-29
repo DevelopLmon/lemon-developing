@@ -1,3 +1,5 @@
+import PortraitEditor from "@/components/admin/PortraitEditor";
+import { publishedPortrait, portraitKey } from "@/lib/studioPortrait";
 import { defaultPrices } from "@/lib/offers";
 import { studio } from "@/lib/studio";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +29,7 @@ export default async function AdminInhalt() {
     });
   }
 
-  const contents = await prisma.siteContent.findMany({ orderBy: { section: "asc" } });
+  const contents = await prisma.siteContent.findMany({ where: { key: { not: portraitKey } }, orderBy: { section: "asc" } });
 
   const grouped = contents.reduce<Record<string, typeof contents>>((acc, c) => {
     if (!acc[c.section]) acc[c.section] = [];
@@ -42,6 +44,7 @@ export default async function AdminInhalt() {
         <p className="text-sm mt-1" style={{ color: "#8892A4" }}>Texte und Preise der Website anpassen</p>
       </div>
 
+      <PortraitEditor initial={await publishedPortrait()} />
       <div className="flex flex-col gap-6">
         {Object.entries(grouped).map(([section, items]) => (
           <div key={section} className="rounded-2xl p-6"
