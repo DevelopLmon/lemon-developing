@@ -1,5 +1,6 @@
 "use client";
 
+import LinkArrow from "@/components/ui/LinkArrow";
 import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -215,7 +216,7 @@ function LoginForm() {
               Du bist Kunde?{" "}
               <a href="/login?type=portal" style={{ color: "#3a96ed" }}
                 className="font-semibold hover:underline">
-                Kundenportal-Login →
+                Kundenportal-Login&nbsp;<LinkArrow direction="right" />
               </a>
             </>
           ) : (
@@ -223,7 +224,7 @@ function LoginForm() {
               Du bist Teammitglied?{" "}
               <a href="/login?type=admin" style={{ color: "#3a96ed" }}
                 className="font-semibold hover:underline">
-                Team-Login →
+                Team-Login&nbsp;<LinkArrow direction="right" />
               </a>
             </>
           )}

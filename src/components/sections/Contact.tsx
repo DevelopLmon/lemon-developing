@@ -1,5 +1,6 @@
 "use client";
 
+import LinkArrow from "@/components/ui/LinkArrow";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import MailPreview from "@/components/admin/MailPreview";
@@ -231,7 +232,7 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
                     </svg>
                     Beispiel testen
                   </button>
-                  {preview && process.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE && <a className="cs-inbox-link" href="/vorschau/anfragen">Posteingang testen <span aria-hidden="true">→</span></a>}
+                  {preview && process.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE && <a className="cs-inbox-link" href="/vorschau/anfragen">Posteingang testen <LinkArrow direction="right" /></a>}
                 </div>
               )}
               <fieldset disabled={loading}>
@@ -303,7 +304,7 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
                       {process.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE && <button className="cs-inbox-link" type="button" onClick={() => {
                         stageDraft(officePreview);
                         router.push("/vorschau/anfragen");
-                      }}>Im Posteingang ansehen <span aria-hidden="true">→</span></button>}
+                      }}>Im Posteingang ansehen <LinkArrow direction="right" /></button>}
                     </div>
                     <p role="status" aria-live="polite">
                       {!sampleMail ? "Diese Vorschau bleibt im Browser." :

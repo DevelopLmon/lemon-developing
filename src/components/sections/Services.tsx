@@ -1,5 +1,6 @@
 "use client";
 
+import LinkArrow from "@/components/ui/LinkArrow";
 import { useInquiry } from "./InquiryProvider";
 import type { Subject } from "@/lib/studio";
 
@@ -13,7 +14,7 @@ const services = [
 
 export function ServiceLink({ topic, children }: { topic:Subject; children:React.ReactNode }) {
   const { chooseTopic } = useInquiry();
-  return <a className="cs-service-link" href="#kontakt" onClick={() => chooseTopic(topic)}>{children} <span className="cs-out" aria-hidden="true">↗</span></a>;
+  return <a className="cs-service-link" href="#kontakt" onClick={() => chooseTopic(topic)}>{children} <LinkArrow /></a>;
 }
 
 export default function Services() {

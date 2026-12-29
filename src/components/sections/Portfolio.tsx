@@ -1,5 +1,6 @@
 "use client";
 
+import LinkArrow from "@/components/ui/LinkArrow";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Disclosure from "@/components/ui/Disclosure";
@@ -62,7 +63,7 @@ export default function Portfolio() {
               </button>
               <div className="cs-worktitle">
                 <h3>{project.title}</h3>
-                <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " als Demo öffnen"}>Demo öffnen <span className="cs-out" aria-hidden="true">↗</span></a>
+                <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " als Demo öffnen"}>Demo öffnen <LinkArrow /></a>
               </div>
               <p>{project.goal}</p>
               <Disclosure className="cs-case" title="Einblick ins Projekt">

@@ -271,7 +271,6 @@
   .cs-prices article, .cs-form { padding:16px; }
 }
 /* Keep card bounds and the layout grid independent of visual movement. */
-.cs-out { display:inline-block; }
 .cs-arrow { margin-left:9px; }
 .cs-summary { display:flex; gap:8px; align-items:flex-start; }
 .cs-confirm { color:#80e3c9; flex:none; margin-top:.24em; }
@@ -412,7 +411,7 @@
 .cs-mail-preview .cs-test-send { display:flex; width:100%; margin-bottom:12px; }
 .cs-mail-actions { display:flex; flex-wrap:wrap; gap:9px 16px; margin:18px 0; align-items:center; }
 .cs-inbox-link { display:inline-flex; padding:7px 0; align-items:center; min-height:42px; gap:9px; color:#addaff; font-size:.94rem; font-weight:600; }
-.cs-inbox-link span { font-size:1.15em; }
+.cs-inbox-link .cs-forward { font-size:1.1em; }
 .cs-inbox-link:hover { text-decoration:underline; text-underline-offset:4px; }
 .cs-test-panel .cs-inbox-link { flex-basis:100%; border-top:1px solid #8bc7ff33; padding-bottom:0; }
 
@@ -425,7 +424,7 @@
 .cs-intro .cs-caption a { color:#9bd5ff; }
 .cs-work article,.cs-split>div,.cs-form form { min-width:0; }
 .cs-worktitle a,.cs-methods a,.cs-options button { min-height:44px; }
-.cs-worktitle a { display:inline-flex; align-items:center; }
+.cs-worktitle a { display:inline-flex; align-items:center; gap:5px; }
 .cs-service-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,1.8vw,26px); }
 .cs-service-intro { padding:8px 18px 12px 0; }
 .cs-service-intro h2 { font-size:clamp(2.1rem,3.25vw,3rem); }

@@ -14,6 +14,13 @@
 }
 
 
+svg.cs-out, svg.cs-forward {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.15em;
+  pointer-events: none;
+}
+
 html {
   scroll-behavior: smooth;
 }

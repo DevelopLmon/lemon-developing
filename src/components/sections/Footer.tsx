@@ -1,3 +1,4 @@
+import LinkArrow from "@/components/ui/LinkArrow";
 import { Brand } from "./Navbar";
 import { navigation, studio } from "@/lib/studio";
 
@@ -22,7 +23,7 @@ export default function Footer() {
           <nav aria-label="Kontaktwege">
             <strong>Kontakt</strong>
             <a href={studio.tel}>{studio.phone}</a><a href={"mailto:" + studio.email}>{studio.email}</a>
-            <a href={studio.whatsapp} rel="noreferrer">WhatsApp ↗</a><a href="#kontakt">Projekt anfragen</a>
+            <a href={studio.whatsapp} rel="noreferrer">WhatsApp&nbsp;<LinkArrow /></a><a href="#kontakt">Projekt anfragen</a>
           </nav>
         </div>
         <div className="cs-legal-row">

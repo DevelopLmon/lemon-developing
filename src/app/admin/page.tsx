@@ -1,3 +1,4 @@
+import LinkArrow from "@/components/ui/LinkArrow";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 
@@ -43,7 +44,7 @@ export default async function AdminDashboard() {
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-heading font-bold text-white">Neueste Anfragen</h2>
           <Link href="/admin/anfragen" className="text-sm transition-colors" style={{ color: "#109de6" }}>
-            Alle anzeigen →
+            Alle anzeigen&nbsp;<LinkArrow direction="right" />
           </Link>
         </div>
 
