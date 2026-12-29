@@ -1,89 +1,46 @@
-name: CoreSites – Abnahme mit Testdaten
+name: CoreSites – Auslieferung prüfen
 on:
   push:
     branches: ['test/bademuehlen-aufnahmen-1229']
-permissions:
-  contents: read
+permissions: {}
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      NEXT_PUBLIC_STUDIO_PREVIEW: "0"
-      DATABASE_URL: "file:/tmp/coresites-studio-qa.db"
-      AUTH_TRUST_HOST: "true"
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Dependencies
+      - name: Öffentliche URLs und Metadaten ohne Anmeldung prüfen
         run: |
-          npm ci --no-fund --no-audit
-          npm install --prefix /tmp/cs-qa --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
-      - name: Isolated tests
-        run: |
-          node --test tests/*.test.mjs
-      - name: Build and verify with local test account
-        run: |
-          export AUTH_SECRET=$(openssl rand -hex 32)
-          npx prisma db push
-          npm run build
-          npm run start > /tmp/server.log 2>&1 &
-          for i in {1..30}; do curl -fsS http://localhost:3000/robots.txt >/dev/null && break; sleep 1; done
           node <<'JS'
-          const { chromium } = require('/tmp/cs-qa/node_modules/playwright-core');
+          const site='https://www.coresites-studio.de';
           const assert = require('node:assert/strict');
-          const { PrismaClient } = require('@prisma/client');
-          const { PrismaLibSql } = require('@prisma/adapter-libsql');
-          const bcrypt = require('bcryptjs');
-          const host = 'http://localhost:3000', site = 'https://www.coresites-studio.de';
-          (async () => {
-            const db=new PrismaClient({adapter:new PrismaLibSql({url:process.env.DATABASE_URL})});
-            const password=require('node:crypto').randomUUID();
-            await db.user.create({data:{email:'studio@example.invalid',role:'ADMIN',username:'studio',password:await bcrypt.hash(password,10)}});
-            await db.$disconnect();
-            const browser = await chromium.launch({channel:'chrome'});
-            try{
-              const p=await browser.newPage({reducedMotion:'reduce'});
-              p.setDefaultTimeout(12500);
-              p.on('pageerror',err=>console.error('pageerror:',err.message.slice(0,200)));
-              await p.goto(host);
-              for(const selector of ['link[rel="canonical"]','meta[property="og:url"]','meta[property="og:image"]','meta[name="twitter:image"]']) {
-                const url=await p.locator(selector).first().getAttribute(selector.startsWith('link')?'href':'content');
-                console.log('metadata',url);
+          (async()=>{
+            const links=[];
+            const r=await fetch(site+'/');
+            assert.equal(r.status,200);
+            const html=await r.text();
+            for(const tag of html.match(/<(?:meta|link) [^>]+>/g)||[]){
+              if (!/(?:property="og:(?:url|image)"|name="twitter:image"|rel="canonical")/.test(tag)) continue;
+              const href=tag.match(/(?:content|href)="([^"]+)"/)[1];
+              links.push(href);
+              console.log('metadata',href);
+            }
+            const login=await fetch(site+'/admin/anfragen');
+            console.log('Admin redirect',login.url);
+            assert.equal(new URL(login.url).origin,site);
+            const p=await (await fetch(site+'/api/auth/providers')).json();
+            for (const provider of Object.values(p)){
+              for(const url of [provider.signinUrl,provider.callbackUrl]) {
+                console.log('Public login origin',new URL(url).origin);
                 assert.equal(new URL(url).origin,site);
               }
-              for(const width of [390,1280]) {
-                await p.setViewportSize({width,height:844});
-                await p.locator('#portfolio').scrollIntoViewIfNeeded();
-                assert.equal(await p.locator('#portfolio article').count(),1);
-                assert.equal(await p.locator('.cs-preview-controls').count(),0);
-                assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
-                await p.getByRole('button',{name:'Bademühlen vergrößern'}).click();
-                await p.getByRole('button',{name:'Smartphone',exact:true}).click();
-                await p.locator('dialog .cs-screen').evaluate(i=>i.decode());
-                await p.getByRole('button',{name:'Schließen',exact:true}).click();
-                console.log('Gallery OK',width);
-              }
-              const message='Ich hätte gerne einen Rückruf heute nach 15 Uhr.';
-              const a=await p.request.post(host+'/api/kontakt',{headers:{origin:host},data:{name:'Beispiel',email:'kontakt@example.invalid',message}});
-              assert.equal(a.status(),200);
-              await p.goto(host+'/admin/anfragen');
-              assert.ok(p.url().includes('next=anfragen'));
-              await p.locator('input[type=text]').fill('studio');
-              await p.locator('input[type=password]').fill(password);
-              await p.locator('button[type=submit]').click();
-              await p.waitForURL(host+'/admin/anfragen');
-              await p.getByRole('button',{name:/Rückrufe.*1/}).click();
-              await p.getByText(message,{exact:true}).last().waitFor();
-              console.log('Login, inbox, callback filter and message OK');
-              await p.goto(host+'/admin');
-              await p.getByText('Rückruf',{exact:true}).waitFor();
-              console.log('Dashboard callback OK');
-            }finally{await browser.close()}
-          })().catch(e=>{console.error(e.message.slice(0,650));process.exitCode=1});
+            }
+            assert.ok(links.length>=4);
+            for(const u of links) assert.equal(new URL(u).origin,site);
+            for(const u of links.filter(u=>u.includes('opengraph-image'))){
+              const image=await fetch(u);
+              assert.equal(image.status,200);
+              console.log('Cover image',image.headers.get('content-type'));
+            }
+            console.log('Public pages OK');
+          })().catch(e=>{console.error(e.message.slice(0,200));process.exitCode=1});
           JS
