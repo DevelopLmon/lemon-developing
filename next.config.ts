@@ -28,6 +28,14 @@ const nextConfig: NextConfig = {
       ...["admin","portal","api","login","vorschau","finn"].map(route => ({
         source:"/"+route+"/:path*",headers:[noindex],
       })),
+      ...["admin","portal","login","api"].map(route => ({
+        source:"/"+route+"/:path*",
+        headers:[
+          { key:"Content-Security-Policy", value:"frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key:"X-Frame-Options", value:"DENY" },
+          { key:"Cache-Control", value:"private, no-store" },
+        ],
+      })),
     ];
   },
   async rewrites() {

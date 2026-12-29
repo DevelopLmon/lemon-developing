@@ -3,6 +3,7 @@
 import { ServiceLink } from "./Services";
 import { useInquiry } from "./InquiryProvider";
 import { euro, packages } from "@/lib/offers";
+import { taxNotice } from "@/lib/studio";
 
 export default function Pricing() {
   const { select, prices } = useInquiry();
@@ -31,19 +32,24 @@ export default function Pricing() {
         <div className="cs-prices">
           {plans.map(({ summary, price, features }, i) => {
             const name = packages[i];
+            const recommended = name === "Pro";
             return (
-              <article key={name}>
-                <h3>{name}</h3>
+              <article key={name} className={recommended ? "cs-recommended" : undefined}>
+                <div className="cs-plan-heading">
+                  <h3>{name}</h3>
+                  {recommended && <span>Unsere Empfehlung</span>}
+                </div>
                 <p>{summary}</p>
                 <div className="cs-price">ab <strong>{euro(price)}</strong></div>
                 <ul>{[...features, "Zwei Korrekturrunden"].map(text => <li key={text}>{text}</li>)}</ul>
-                <a className={"cs-button" + (i ? " cs-outline" : "")} href="#kontakt" onClick={() => select(name)}>
+                <a className={recommended ? "cs-button" : "cs-button cs-outline"} href="#kontakt" onClick={() => select(name)}>
                   {name} anfragen
                 </a>
               </article>
             );
           })}
         </div>
+        <p className="cs-caption cs-price-notice">{taxNotice}</p>
         <div className="cs-price-guide">
           <div>
             <h3>Was läuft nach dem Start weiter?</h3>
