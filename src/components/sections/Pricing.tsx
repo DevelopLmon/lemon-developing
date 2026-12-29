@@ -1,7 +1,5 @@
 "use client";
 
-import { taxNotice } from "@/lib/studio";
-
 import { ServiceLink } from "./Services";
 import { useInquiry } from "./InquiryProvider";
 import { euro, packages } from "@/lib/offers";
@@ -59,8 +57,6 @@ export default function Pricing() {
             <ServiceLink topic="software">Idee besprechen</ServiceLink>
           </div>
         </div>
-        <p className="cs-caption">{taxNotice}</p>
-        <a className="cs-extra-link" href="#extras">KI-Chatbot und Betreuung ansehen</a>
       </div>
     </section>
   );
