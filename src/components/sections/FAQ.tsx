@@ -1,3 +1,4 @@
+import Disclosure from "@/components/ui/Disclosure";
 import { euro } from "@/lib/offers";
 
 const faq = [
@@ -28,7 +29,7 @@ export default function FAQ({ care }: { care: number }) {
         <div><p className="cs-kicker">FAQ</p><h2 id="faq-title">Häufige Fragen</h2></div>
         <div className="cs-rows">
           {topics.map(([q,a]) => (
-            <details key={q}><summary>{q}</summary><p>{a}</p></details>
+            <Disclosure key={q} title={q}><p>{a}</p></Disclosure>
           ))}
         </div>
       </div>

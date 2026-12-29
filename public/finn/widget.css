@@ -44,10 +44,24 @@ small {display:block;font-size:12px;color:var(--dim);}
 .main,.review {position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-color:#456083 transparent;overscroll-behavior:contain;padding:20px;}
 .log,.review {display:flex;flex-direction:column;gap:12px;}
 .log:focus-visible {outline-offset:5px;}
-.log div {border-radius:17px 17px 17px 4px;max-width:92%;width:fit-content;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;animation:arrive .22s ease-out;}
+.log div {border-radius:17px 17px 17px 4px;max-width:92%;width:fit-content;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;animation:arrive .24s cubic-bezier(.2,.65,.3,1);}
 .bot {background:#1d2b43;}
 .log .user {align-self:flex-end;background:#9bd9ff;color:#071627;border-radius:17px 17px 4px;}
-.urgent {background:#4f252e;}
+.log .urgent {background:#4f252e;animation:none;}
+.log .confirmed {background:#123b39;color:#b1f5df;}
+.confirmed::before {content:"✓";display:inline-block;margin-right:7px;}
+.typing {display:flex;align-items:center;gap:4px;width:fit-content;margin-top:12px;padding:13px 15px;background:#1d2b43;border-radius:16px 16px 16px 4px;}
+.typing i {width:5px;height:5px;background:#b8dfff;border-radius:50%;}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes finn-dot {0%,60%,100% {opacity:.52;transform:none} 30% {opacity:1;transform:translateY(-3px)}}
+  .typing i {animation:finn-dot .68s ease-in-out infinite;}
+  .typing i:nth-child(2) {animation-delay:.08s;}
+  .typing i:nth-child(3) {animation-delay:.16s;}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .send svg {transition:transform .18s ease-out;}
+  .send:hover svg {transform:translateY(-2px);}
+}
 .actions,.review-actions,.tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
 .actions:not(:empty) {margin-top:14px;}
 .actions :is(button,a) {font-size:13px;text-align:left;background:#1729427a;color:#a6d9ff;border:1px solid #375777;padding:9px 13px;border-radius:15px;}

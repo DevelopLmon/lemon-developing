@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { taxNotice } from "@/lib/studio";
 
 import { chosenServices, euro, priceEstimate } from "@/lib/offers";
@@ -9,12 +10,31 @@ export default function Estimate({ compact = false }: { compact?: boolean }) {
   const { prices, choice, extras } = useInquiry();
   const { once, monthly } = priceEstimate(prices, choice, extras);
   const selected = chosenServices(choice, extras);
+  const mark = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const icon = mark.current;
+    if (!icon || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Finn may start the handoff several screens above the price summary.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      icon.classList.add("cs-checked");
+    });
+    observer.observe(icon);
+    return () => observer.disconnect();
+  }, [selected]);
   return (
     <div aria-live="polite" aria-atomic="true">
       {selected && (
         <div className={compact ? "cs-quote cs-compact" : "cs-quote"}>
           <div>
-            <strong>{selected}</strong>
+            <strong className="cs-summary" key={selected}>
+              <svg ref={mark} className="cs-confirm" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="10" r="10" fill="currentColor" opacity=".16" />
+                <path d="m5.5 10 3 3 6-6" pathLength="1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {selected}
+            </strong>
             <p className="cs-sums">
               {once > 0 && <span>Einmalig ab <b>{euro(once)}</b></span>}
               {monthly > 0 && <span>Monatlich ab <b>{euro(monthly)}</b></span>}

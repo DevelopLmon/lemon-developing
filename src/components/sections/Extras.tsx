@@ -23,7 +23,7 @@ export default function Extras() {
               <h3>KI-Chatbot</h3>
             </div>
             <div className="cs-addon-price">ab <strong>{euro(prices.chatbot)}</strong> einmalig</div>
-            <p>Finn beantwortet wiederkehrende Fragen zu deinem Betrieb, etwa zu Öffnungszeiten, Leistungen und Bezahlung. <a className="cs-inline-link" href="#finn">Finn ausprobieren ↗</a></p>
+            <p>Finn beantwortet wiederkehrende Fragen zu deinem Betrieb, etwa zu Öffnungszeiten, Leistungen und Bezahlung. <a className="cs-inline-link" href="#finn">Finn ausprobieren <span className="cs-out" aria-hidden="true">↗</span></a></p>
             <ul>
               <li>Einrichtung und Einbau auf einer Website</li>
               <li>Bis zu zehn Fragen mit von dir geprüften Antworten</li>

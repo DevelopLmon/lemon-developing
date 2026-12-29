@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import Disclosure from "@/components/ui/Disclosure";
 import { projects } from "@/lib/projects";
 
 type Project = (typeof projects)[number];
@@ -61,17 +62,16 @@ export default function Portfolio() {
               </button>
               <div className="cs-worktitle">
                 <h3>{project.title}</h3>
-                <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " als Demo öffnen"}>Demo öffnen ↗</a>
+                <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " als Demo öffnen"}>Demo öffnen <span className="cs-out" aria-hidden="true">↗</span></a>
               </div>
               <p>{project.goal}</p>
-              <details className="cs-case">
-                <summary>Einblick ins Projekt</summary>
+              <Disclosure className="cs-case" title="Einblick ins Projekt">
                 <p>{project.feature}</p>
                 <button className="cs-service-link" type="button" aria-haspopup="dialog"
                   onClick={() => {setSelected(project); setMobile(true); dialog.current?.showModal();}}>
                   Mobile Layoutstudie ansehen
                 </button>
-              </details>
+              </Disclosure>
             </article>
           ))}
         </div>

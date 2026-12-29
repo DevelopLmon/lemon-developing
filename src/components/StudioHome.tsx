@@ -1,3 +1,4 @@
+import SectionReveals from "@/components/ui/SectionReveals";
 import { siteUrl, studio } from "@/lib/studio";
 import About from "@/components/sections/About";
 import Navbar from "@/components/sections/Navbar";
@@ -54,6 +55,7 @@ export default async function StudioHome({ customerView = false }:{customerView?
         </InquiryProvider>
       </main>
       <Footer />
+      <SectionReveals />
     </div>
   );
 }

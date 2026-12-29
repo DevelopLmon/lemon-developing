@@ -34,7 +34,7 @@ class FinnChat extends HTMLElement {
       '<header><span class="mark" aria-hidden="true">✦</span><div><strong>Finn</strong><small id="brand"></small></div>',
       '<button type="button" class="reset">Neu starten</button><button type="button" class="close" aria-label="Chat schließen">×</button></header>',
       '<div class="switch" role="group" aria-label="Beispielbetrieb wechseln"><button type="button">CoreSites</button><button type="button">Café-Demo</button></div>',
-      '<div class="main"><div class="log" role="log" aria-label="Verlauf" aria-live="polite" tabindex="0"></div><div class="actions"></div></div>',
+      '<div class="main"><div class="log" role="log" aria-label="Verlauf" aria-live="polite" tabindex="0"></div><div class="typing" hidden aria-hidden="true"><i></i><i></i><i></i></div><div class="actions"></div></div>',
       '<div class="foot"><form class="compose"><input aria-label="Deine Frage an Finn" placeholder="Schreib deine Frage …" maxlength="480" autocomplete="off" required>',
       '<button class="send" aria-label="Frage stellen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>',
       '<div class="tools"><button type="button" class="callback">Rückruf vorbereiten</button><span class="mode"></span></div>',
@@ -54,7 +54,16 @@ class FinnChat extends HTMLElement {
     const floating=this.hasAttribute("floating"), preview=this.dataset.preview==="1";
     const agency=this.dataset.studio ? studio(JSON.parse(this.dataset.studio)) : null;
     const online=agency && this.dataset.online==="1" && !preview;
-    let profile, ask, request="", generation=0, controller;
+    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const typing=$(".typing");
+    let profile, ask, request="", generation=0, controller, replyTimer, pendingReply;
+    function finishReply(){
+      clearTimeout(replyTimer);
+      typing.hidden=true;
+      const reply=pendingReply;
+      pendingReply=null;
+      reply?.();
+    }
     const useOffice=()=>profile===agency;
     const demo=()=>preview||profile.demo;
     const field=k=>review.elements.namedItem(k);
@@ -77,6 +86,9 @@ class FinnChat extends HTMLElement {
     };
     function cancel(){
       generation++;
+      clearTimeout(replyTimer);
+      pendingReply=null;
+      typing.hidden=true;
       controller?.abort();
       controller=null;
     }
@@ -142,6 +154,8 @@ class FinnChat extends HTMLElement {
       const n=generation;
       controller=new AbortController();
       btn.disabled=true;btn.textContent="Antwort wird erstellt …";
+      typing.hidden=false;
+      scroll();
       try{
         const response=await fetch("/api/finn",{method:"POST",headers:{"Content-Type":"application/json"},
           body:JSON.stringify({question}),signal:controller.signal,credentials:"omit",cache:"no-store"});
@@ -155,14 +169,28 @@ class FinnChat extends HTMLElement {
         say("OpenAI · "+answer);
       }catch{
         if(n===generation) say("Keine Online-Antwort verfügbar. Du kannst direkt mit dem Team klären, was noch offen ist.");
-      }finally{if(n===generation){actions.replaceChildren();contact();scroll();}}
+      }finally{if(n===generation){typing.hidden=true;actions.replaceChildren();contact();scroll();}}
     }
     function send(question){
       if(!question.trim()) return;
+      // Keep consecutive messages in order even when the next one arrives early.
+      if(pendingReply) finishReply();
       cancel();actions.replaceChildren();
       const r=ask(question);
       request=r.request;
-      say(question,"user");say(r.text,r.urgent?"urgent":"bot");
+      say(question,"user");
+      if(r.urgent || r.action==="callback" || motion.matches || document.hidden){
+        showAnswer(r,question);
+        return;
+      }
+      callback.hidden=false;
+      typing.hidden=false;
+      scroll();
+      pendingReply=()=>showAnswer(r,question);
+      replyTimer=setTimeout(finishReply,360);
+    }
+    function showAnswer(r,question){
+      say(r.text,r.urgent?"urgent":"bot");
       callback.hidden=!!r.urgent;
       if(r.urgent){
         review.reset();
@@ -172,7 +200,8 @@ class FinnChat extends HTMLElement {
       } else {
         if(r.action==="offer") actions.append(button("Ja, Rückruf vorbereiten",openNote));
         if(r.selection?.length && useOffice()) actions.append(button("Für meine Anfrage auswählen",()=>{
-          if(!handoff("finn-selection",r.selection)) say("Deine Auswahl wurde nicht geändert.");
+          if(handoff("finn-selection",r.selection)) say("Auswahl ins Anfrageformular übernommen.","confirmed");
+          else say("Deine Auswahl wurde nicht geändert.");
         }));
         if(r.topic==="quote" && !r.selection?.includes("care")) actions.append(button("Und mit Betreuung?",()=>send("Und mit Betreuung?")));
         if(r.unknown || r.direct || r.action==="offer") contact();
@@ -196,7 +225,10 @@ class FinnChat extends HTMLElement {
     tabs[0].onclick=()=>start(agency);tabs[1].onclick=()=>start(cafe);
     $(".reset").onclick=()=>{start(profile);input.focus({preventScroll:true});};
     $(".back").onclick=()=>{showChat();callback.focus({preventScroll:true});};
-    callback.onclick=openNote;
+    callback.onclick=()=>{
+      if(pendingReply) finishReply();
+      openNote();
+    };
     function toggle(open){
       panel.hidden=!open; launch.hidden=open;
       launch.setAttribute("aria-expanded",String(open));

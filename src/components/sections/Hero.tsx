@@ -15,7 +15,11 @@ export default function Hero({ starter }: { starter: number }) {
           <h1 id="headline">Digitale Lösungen<br /><span>für lokale Betriebe.</span></h1>
           <p className="cs-lead">Mit einer klaren Website finden Kunden dein Angebot und fragen direkt bei dir an. Unser Chatbot Finn beantwortet häufige Fragen, auch nach Feierabend.</p>
           <div className="cs-buttons">
-            <a className="cs-button" href="#kontakt">Projekt anfragen</a>
+            <a className="cs-button" href="#kontakt">Projekt anfragen
+              <svg className="cs-arrow" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg>
+            </a>
             <a className="cs-button cs-outline" href="#portfolio">Projekte ansehen</a>
           </div>
           <p className="cs-caption">
