@@ -27,10 +27,10 @@ export default async function StudioHome({ customerView = false }:{customerView?
     founder:{"@type":"Person",name:studio.owner},
     address:{"@type":"PostalAddress",streetAddress:studio.street,addressLocality:studio.city,postalCode:studio.postcode,addressCountry:"DE"},
     hasOfferCatalog:{
-      "@type":"OfferCatalog", name:"Websites, KI-Chatbots und Betreuung",
+      "@type":"OfferCatalog", name:"Websites, digitale Assistenten und Betreuung",
       itemListElement:[
         ["Website Starter",prices.starter],["Website Pro",prices.pro],["Website Premium",prices.premium],
-        ["KI-Chatbot einrichten",prices.chatbot],["Monatliche Betreuung",prices.care],
+        ["Finn einrichten",prices.chatbot],["Monatliche Betreuung",prices.care],
       ].map(([name,minPrice])=>({"@type":"Offer",itemOffered:{"@type":"Service",name},
         priceSpecification:{"@type":"PriceSpecification",minPrice,priceCurrency:"EUR"}})),
     },

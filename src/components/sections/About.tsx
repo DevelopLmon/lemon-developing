@@ -7,19 +7,19 @@ export default async function About() {
     <section id="ueber-uns" className="cs-section cs-about" aria-labelledby="about-title">
       <div className="cs-wrap cs-split">
         <div>
-          <p className="cs-kicker">Über uns</p>
+          <p className="cs-kicker">Über das Studio</p>
           <h2 id="about-title">Moin, ich bin Leon.</h2>
           <div className="cs-founder">
             <span data-photo={!!photo}>
               <img src={photo || "/core.svg"} width={72} height={72} alt={photo ? "Porträt von " + studio.owner : ""} loading="lazy" decoding="async" />
             </span>
-            <div><strong>{studio.owner}</strong><p>Gründer von CoreSites Studio · Zeven</p></div>
+            <div><strong>{studio.owner}</strong><p>Gründer und Inhaber · Zeven</p></div>
           </div>
         </div>
         <div className="cs-story">
-          <p>Wer abends noch einen Tisch reservieren oder ein Angebot anfragen möchte, sollte auf dem Handy direkt den richtigen Weg finden. Dafür baue ich Websites für Betriebe aus Zeven und Umgebung.</p>
-          <p>Im ersten Gespräch zeigst du mir, wo bei dir Zeit verloren geht. Manchmal reicht schon ein besseres Formular. Bei wiederkehrenden Fragen kann Finn helfen. Für eigene Software prüfen wir zuerst gemeinsam, ob sich die Entwicklung lohnt.</p>
-          <p>Du sprichst direkt mit mir und kannst jeden Entwurf selbst ausprobieren, bevor er online geht.</p>
+          <p>Ich bin Leon Schächtel und führe CoreSites Studio in Zeven. Vom ersten Gespräch bis zur Übergabe bin ich dein persönlicher Ansprechpartner.</p>
+          <p>Du zeigst mir, wie du heute arbeitest und wo es hakt. Wenn bei jeder Anfrage dieselben Angaben fehlen, kann zum Beispiel ein gezieltes Formular die Rückfragen verkürzen.</p>
+          <p>Ich erkläre dir die Möglichkeiten und halte Leistungen, Kosten und Termine im Angebot fest. Du testest den Entwurf auf deinem eigenen Gerät und gibst ihn vor der Veröffentlichung frei.</p>
           <a className="cs-button cs-outline" href="#kontakt">Persönliches Erstgespräch anfragen</a>
         </div>
       </div>

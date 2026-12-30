@@ -1,27 +1,28 @@
 import Disclosure from "@/components/ui/Disclosure";
 import { euro } from "@/lib/offers";
-
-const faq = [
-  ["Was brauche ich für den Start?", "Für das erste Gespräch reicht eine kurze Beschreibung deines Betriebs. Hast du schon ein Logo, eigene Bilder und Texte, können wir darauf aufbauen."],
-  ["Wie lange dauert die Umsetzung?", "Das hängt von der Anzahl der Seiten und den verfügbaren Inhalten ab. Wir vereinbaren den Termin vor dem Start mit dir und planen Zeit für deine Rückmeldungen ein."],
-  ["Kann ich meine Seite später selbst ändern?", "Ab dem Pro-Paket richten wir ein Redaktionssystem ein. Damit kannst du zum Beispiel Öffnungszeiten und Bilder ohne Programmierkenntnisse ändern."],
-  ["Was ist mit meiner bestehenden Domain?", "Wenn du bereits eine Domain hast, prüfen wir, wie wir sie weiterverwenden können. Falls du eine neue brauchst, stimmen wir Anbieter und laufende Kosten mit dir ab."],
-  ["Was passiert nach der Veröffentlichung?", "Beim Starter-Paket ist ein Monat Support enthalten, bei Pro sind es drei Monate. Premium umfasst zwölf Monate Wartung. Danach kannst du weitere Betreuung separat vereinbaren."],
-  ["Kann ich den Chatbot für meine bestehende Website anfragen?", "Ja. Wähle im Formular nur den KI-Chatbot aus und schick uns den Link zu deiner Website. Wir prüfen, wie sich Finn einbauen lässt und welche laufenden Kosten beim KI-Anbieter entstehen können."],
-  ["Muss ich zum Chatbot eine Betreuung buchen?", "Nein. Die Betreuung ist unabhängig vom Chatbot. Die monatliche Pauschale deckt kleine Änderungen an der Website und einen Funktionstest ab. Gebühren für den Betrieb des Chatbots hängen vom gewählten KI-Dienst ab."],
-  ["Geht das auch komplett online?", "Ja. Wir können das Projekt schriftlich oder per Video besprechen. Du bekommst eine Vorschau und kannst deine Rückmeldung direkt an uns schicken."],
-];
+import { careTerms, careScope, maintenance } from "../../../public/finn/terms.mjs";
 
 export default function FAQ({ care }: { care: number }) {
-  const topics = [...faq,
-    ["Könnt ihr meine bestehende Website überarbeiten?", "Ja. Schick uns den Link und beschreibe, was dich stört. Wir prüfen, welche Inhalte und Funktionen wir behalten können."],
-    ["Entwickelt CoreSites Studio individuelle Software?", "Wir prüfen deine Idee im Erstgespräch. Dafür brauchen wir einen konkreten Anwendungsfall, die beteiligten Personen und deine bisherigen Werkzeuge. Ob wir die Umsetzung anbieten können, klären wir danach."],
-    ["Welche Prozesse lassen sich automatisieren?", "Denkbar sind etwa das Zuordnen neuer Anfragen oder das Vorbereiten von Rückruflisten. Ob das mit deinen Systemen geht, hängt von den Schnittstellen, Zugriffsrechten und den Daten ab."],
-    ["Wie funktioniert der KI-Chatbot?", "Finn erkennt das Thema einer Frage und nutzt Antworten, die du vorher geprüft hast. Offene Anliegen kann er für einen Rückruf vorbereiten. Verbindliche Zusagen macht dein Betrieb selbst."],
-    ["Welche monatlichen Kosten entstehen?", "Die Website-Pakete und die Einrichtung von Finn sind einmalige Leistungen. Optionale Betreuung gibt es ab " + euro(care) + " im Monat. Hosting, Domain und mögliche KI-Nutzung werden je nach Anbieter separat berechnet."],
-    ["Wem gehört die fertige Website?", "Eigene Inhalte bleiben deine. Welche Nutzungsrechte, Dateien und Zugänge du erhältst, halten wir im Angebot fest. Für fremde Fotos, Schriften und Software gelten die jeweiligen Lizenzen."],
-    ["Was gehört zur Wartung?", "Bei Premium kümmern wir uns zwölf Monate um technische Updates, die Funktion von Links und Formularen und Fehler daran. Support beantwortet Fragen zur Nutzung. Änderungen an Texten und Bildern gehören zur separat wählbaren Betreuung."],
-    ["Wie schützt ihr Kundendaten?", "Für eine Anfrage genügen Name und E-Mail. Zugriff auf gespeicherte Anfragen haben angemeldete Administratoren. Finn verarbeitet Fragen zunächst im Browser. Einzelheiten zu Dienstleistern, Speicherdauer und deinen Rechten findest du im Datenschutz."],
+  const topics = [
+    ["Was brauche ich für das Erstgespräch?", "Beschreibe kurz deinen Betrieb und das Ziel deiner Website. Ein Logo, eigene Fotos oder ein Link zu deiner bisherigen Seite helfen, sind aber keine Voraussetzung."],
+    ["Wie lange dauert die Umsetzung?", "Das hängt von der Seitenzahl, den Funktionen und den verfügbaren Inhalten ab. Vor dem Start vereinbaren wir einen Zeitplan mit Platz für zwei Korrekturrunden."],
+    ["Kann ich meine Website später selbst bearbeiten?", "Mit Pro kannst du vereinbarte Texte und Bilder ohne Programmierkenntnisse ändern. Bei Premium lege ich mit dir fest, welche Bereiche du selbst pflegen möchtest."],
+    ["Kann ich meine Domain behalten?", "Ich prüfe, ob deine Webadresse weiterverwendet werden kann und wie bestehende Postfächer erreichbar bleiben. Vor einem Wechsel klären wir Kosten und Zuständigkeiten."],
+    ["Was passiert nach der Veröffentlichung?", "Ich zeige dir, wie du die Website bedienst. Starter umfasst einen Monat Support, Pro drei Monate. Bei Premium sind zwölf Monate Wartung enthalten. Es beginnt kein automatisches Abo."],
+    ["Passt Finn zu meiner bestehenden Website?", "Schick mir den Link und ein paar typische Kundenfragen. Ich prüfe, ob sich Finn einbauen lässt und welche technischen Voraussetzungen dafür nötig sind."],
+    ["Brauche ich für Finn eine monatliche Betreuung?", "Nein. Die Einrichtung ist eine einmalige Leistung. Ein zusätzlicher KI-Dienst kann je nach Nutzung eigene Gebühren verursachen. Solche Kosten kläre ich vor einer Beauftragung mit dir."],
+    ["Kann das ganze Projekt online stattfinden?", "Ja. Wir können die Details schriftlich oder per Video klären. Du erhältst eine Vorschau und schickst mir deine Rückmeldungen direkt."],
+    ["Kann ich meine bisherige Website überarbeiten lassen?", "Ja. Zeig mir die Seite und sag mir, was besser funktionieren soll. Ich prüfe, welche Inhalte und Funktionen erhalten bleiben können."],
+    ["Entwickelt CoreSites Studio individuelle Software?", "Ich prüfe deine Idee im Erstgespräch. Beschreibe dafür eine konkrete Aufgabe, die beteiligten Personen und deine bisherigen Programme. Erst nach dieser Prüfung kann ich dir sagen, ob ich die Umsetzung anbieten kann."],
+    ["Welche Abläufe lassen sich automatisieren?", "Denkbar sind zum Beispiel das Sortieren von Anfragen und das Erstellen einer Rückrufliste. Vor einem Angebot prüfe ich, ob deine Programme die benötigten Daten austauschen dürfen und können."],
+    ["Wie beantwortet Finn meine Fragen?", "Finn erkennt das Thema im Browser, zeigt vorbereitete Antworten und berechnet Preise aus der aktuellen Preisliste. Du entscheidest, ob du eine Auswahl oder eine Rückrufnotiz ins Formular übernimmst. Finn erteilt keine Aufträge und bestätigt keine Termine."],
+    ["Welche laufenden Kosten entstehen?", "Für die Website und die Einrichtung von Finn zahlst du einmalig. Domain und Hosting rechnet der jeweilige Anbieter nach seinem Tarif ab. Eine zusätzliche KI-Anbindung kann laufende Kosten verursachen. Die freiwillige Betreuung beginnt bei " + euro(care) + " pro Monat."],
+    ["Wem gehört meine fertige Website?", "Deine eigenen Inhalte bleiben deine. Welche Nutzungsrechte, Dateien und Zugänge du erhältst, steht im Angebot. Für eingebundene Fotos, Schriften und Software gelten die jeweiligen Lizenzen."],
+    ["Wie unterscheiden sich Support und Wartung?", "Support hilft bei Fragen zur Bedienung. " + maintenance + " Inhaltsänderungen, neue Funktionen und größere Umbauten sind separate Leistungen."],
+    ["Was umfasst die monatliche Betreuung?", careScope + " Sie verlängert die technische Wartung nicht automatisch. Zusätzliche Arbeiten stimme ich vorher mit dir ab."],
+    ["Wie lange läuft die Betreuung und wie kündige ich?", careTerms],
+    ["Wie werden meine Daten geschützt?", "Für die Anfrage brauche ich nur deinen Namen und deine E-Mail-Adresse. Der Posteingang ist durch eine Anmeldung mit Administrationsrechten geschützt. Bitte schick keine Passwörter. Die Datenschutzerklärung erläutert die eingesetzten Dienste und deine Rechte."],
+    ["Ist meine Anfrage verbindlich?", "Nein. Das Absenden des Formulars ist keine Beauftragung. Die automatische E-Mail bestätigt nur den Eingang. Ich melde mich persönlich bei dir, um die nächsten Schritte zu klären."],
   ];
   return (
     <section className="cs-section" id="faq" aria-labelledby="faq-title">

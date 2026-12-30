@@ -24,11 +24,14 @@ export function InquiryProvider({ children, prices }: { children: ReactNode; pri
   const [topic, setTopic] = useState<Subject>("open");
   function toggle(item: keyof Extras) {
     setExtras(prev => ({ ...prev, [item]: !prev[item] }));
-    if (item === "chatbot" && topic === "bot" && extras.chatbot) setTopic(choice ? "web" : "open");
+    if (item === "chatbot" && topic === "bot" && extras.chatbot) setTopic(choice ? "web" : extras.care ? "care" : "open");
+    if (item === "care" && topic === "care" && extras.care) setTopic(choice ? "web" : extras.chatbot ? "bot" : "open");
   }
   function select(plan: Choice) {
     setChoice(plan);
+    if (topic === "software" || topic === "automation") return;
     if (plan) setTopic("web");
+    else if (topic === "web") setTopic(extras.chatbot ? "bot" : extras.care ? "care" : "open");
   }
   function chooseTopic(subject: Subject) {
     setTopic(subject);

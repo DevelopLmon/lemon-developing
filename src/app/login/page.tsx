@@ -84,7 +84,7 @@ function LoginForm() {
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
-              Team-Bereich
+              Verwaltung
             </>
           ) : (
             <>
@@ -100,7 +100,7 @@ function LoginForm() {
         <div className="text-center">
           <h1 className="font-heading font-black text-4xl leading-tight"
             style={{ color: isAdmin ? "#3a96ed" : "#F0F0F8" }}>
-            {isAdmin ? "CoreSites - Studio" : "Kundenportal"}
+            {isAdmin ? "CoreSites Studio" : "Kundenportal"}
           </h1>
         </div>
 
@@ -113,8 +113,8 @@ function LoginForm() {
             </h2>
             <p className="text-xs mt-1" style={{ color: "#8892A4" }}>
               {isAdmin
-                ? "Melde dich an, um fortzufahren"
-                : "Verwende die Zugangsdaten aus der E-Mail von mir"}
+                ? "Melde dich an, um fortzufahren."
+                : "Nutze die Zugangsdaten aus deiner E-Mail."}
             </p>
           </div>
 
@@ -201,7 +201,7 @@ function LoginForm() {
                 : { background: "#F0F0F8", color: "#0A0A12" }
               }
             >
-              {loading ? "Wird geprüft..." : "Anmelden"}
+              {loading ? "Wird geprüft …" : "Anmelden"}
               {!loading && (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <path d="M5 12h14M12 5l7 7-7 7" />
@@ -223,10 +223,10 @@ function LoginForm() {
             </>
           ) : (
             <>
-              Du bist Teammitglied?{" "}
+              Zur Verwaltung{" "}
               <a href="/login?type=admin" style={{ color: "#3a96ed" }}
                 className="font-semibold hover:underline">
-                Team-Login&nbsp;<LinkArrow direction="right" />
+                Admin-Login&nbsp;<LinkArrow direction="right" />
               </a>
             </>
           )}

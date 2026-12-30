@@ -51,7 +51,7 @@ async function reserve(test: boolean) {
 const example: InquiryFields = {
   name: "[TEST] Erika Beispiel", email: "erika@example.invalid", phone: "000 000000",
   company: "Musterbetrieb",
-  message: "[TEST] CoreSites Studio – alle Angaben sind erfunden. Bitte niemanden kontaktieren.\n\nPaket Starter · KI-Chatbot · Monatliche Betreuung\n\nRückruf gewünscht · Mittwoch ab 14 Uhr\nAnliegen · Neue Website mit Chatbot",
+  message: "[TEST] CoreSites Studio – alle Angaben sind erfunden. Bitte niemanden kontaktieren.\n\nPaket Starter · Finn · Monatliche Betreuung\n\nRückruf gewünscht · Mittwoch ab 14 Uhr\nAnliegen · Neue Website mit Chatbot",
 };
 
 function officeText(fields: InquiryFields, id: string, test: boolean) {
@@ -151,7 +151,7 @@ export async function sendReceipt(id: string, address: string) {
     headers:{ Authorization:"Bearer " + config.key, "Content-Type":"application/json", "Idempotency-Key":"receipt/" + id },
     body:JSON.stringify({
       from:config.sender, to:[to], reply_to:config.to, subject:subjects.receipt,
-      html:mailDesign("receipt"), text:"Vielen Dank für deine Anfrage bei CoreSites Studio. Wir haben deine Nachricht erhalten. Eine Buchung oder Terminbestätigung ist damit nicht verbunden.",
+      html:mailDesign("receipt"), text:"Vielen Dank für deine Anfrage bei CoreSites Studio. Ich melde mich persönlich bei dir. Diese automatische Nachricht bestätigt nur den Eingang deiner Anfrage. Ein Auftrag oder Termin kommt dadurch noch nicht zustande. Viele Grüße aus Zeven, Leon Schächtel.",
     }),
   });
   return response.ok && typeof (await response.json())?.id === "string" ? "accepted" : "unconfirmed";

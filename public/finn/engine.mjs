@@ -3,7 +3,7 @@ import { shared } from "./profiles.mjs";
 
 const cache = new WeakMap();
 const packages = ["web","pro","premium"];
-const names = { web:"Starter", pro:"Pro", premium:"Premium", bot:"KI-Chatbot", care:"Betreuung" };
+const names = { web:"Starter", pro:"Pro", premium:"Premium", bot:"Finn", care:"Betreuung" };
 const money = x => x.toLocaleString("de-DE",{maximumFractionDigits:2})+" €";
 const danger = /\b(notfall|feuer|es brennt|brand|gasgeruch|riecht nach gas|gasleck|atemnot|keine luft|bewusstlos|brustschmerz\w*|lebensgefahr|schwer verletzt|herzinfarkt|schlaganfall|stark\w* blutung)\b/;
 export function isUrgent(input) { return danger.test(normalize(input)); }
@@ -34,13 +34,13 @@ export function newDialog(profile) {
     }
     if(!plans.length && extras) parts.push("Finn kostet ab "+money(extras)+" für die einmalige Einrichtung.");
     if(selected.has("care")) parts.push("Die optionale Betreuung kostet ab "+money(prices.care)+" pro Monat.");
-    parts.push("Gemäß § 19 UStG fällt keine Umsatzsteuer an.");
+    parts.push("Die Leistungen sind gemäß § 19 UStG umsatzsteuerfrei. Verbindlich ist das individuelle Angebot von Leon.");
     if(plans.length===1 && extras) parts.push("Davon entfallen "+money(extras)+" auf die Chatbot-Einrichtung.");
     if(selected.size===1 || /inklusive|enthalten|dabei|drin|unterschied/.test(question)) {
       for(const key of selected) parts.push(topics[key].answer);
     } else {
       if(selected.has("care") && plans.length) parts.push("Die Betreuung beginnt nach dem enthaltenen Support oder der Wartung.");
-      if(extras) parts.push("Laufende Gebühren für den KI-Dienst können hinzukommen.");
+      if(extras) parts.push("Nur bei vereinbarter externer KI können zusätzliche Nutzungsgebühren anfallen.");
     }
     if(plans.length) parts.push("Domain und Hosting werden separat kalkuliert.");
     if(selected.size===1 && selected.has("web")) parts.push("Reicht dir eine Seite oder brauchst du mehrere Unterseiten?");
@@ -74,26 +74,32 @@ export function newDialog(profile) {
     }
     if(prices) {
       let detail="";
-      if(/\b(software\w*|webapp\w*|webanwendung\w*|automatisierung\w*|automatisieren|schnittstell\w*|dashboard\w*)\b/.test(q) && !/chatbot|finn/.test(q))
+      if(/kuendig|laufzeit|vertragsdauer|mindestdauer|wie lange .*betreuung/.test(q) && !/domain|hosting/.test(q))
+        detail=topics.care.answer;
+      else if(/(wie (funktionier|arbeit)|generativ|welche ki|bist du .*ki|chatgpt|sprachmodell|datenschutz|speicherst)/.test(q) && /finn|chatbot|\bdu\b|\bki\b|chatgpt|sprachmodell|datenschutz/.test(q))
+        detail="Ich ordne Fragen im Browser einem Thema zu und zeige vorbereitete Antworten. Übernommene Angaben bleiben im Formular, bis du es absendest oder sie entfernst. Einzelheiten stehen im Datenschutz.";
+      else if(/^wer (ist|steckt|betreibt)|inhaber|gruender/.test(q) && /studio|coresites|inhaber|gruender/.test(q))
+        detail="Leon Schächtel hat CoreSites Studio in Zeven gegründet und ist dein persönlicher Ansprechpartner.";
+      else if(/\b(software\w*|webapp\w*|webanwendung\w*|automatisierung\w*|automatisieren|schnittstell\w*|dashboard\w*)\b/.test(q) && !/chatbot|finn/.test(q))
         detail="Leon prüft die technische Machbarkeit im kostenlosen Erstgespräch. Der Preis hängt vom Umfang ab. Welcher Arbeitsschritt kostet dich Zeit und welche Programme nutzt du dafür?";
       else if(/(gehoert|eigentum|nutzungsrecht|rechte an)/.test(q))
-        detail="Wir halten vor dem Auftrag fest, welche Dateien, Zugänge und Nutzungsrechte du erhältst. Für externe Inhalte können eigene Lizenzbedingungen gelten.";
+        detail="Leon hält im Angebot fest, welche Dateien, Zugänge und Nutzungsrechte du erhältst. Für externe Inhalte können eigene Lizenzbedingungen gelten.";
       else if(/korrektur|aenderungsrunden|feedbackrunden/.test(q))
         detail="Bei allen drei Website-Paketen sind zwei Korrekturrunden enthalten. Sammle dafür am besten die Rückmeldungen zu jeder Version.";
       else if(/(ueberarbeit|modernisier|relaunch|redesign)/.test(q))
-        detail="Ja, wir prüfen auch bestehende Websites. Was möchtest du verbessern, zum Beispiel die mobile Darstellung oder die Kontaktaufnahme?";
+        detail="Ja, Leon prüft auch bestehende Websites. Was möchtest du verbessern, zum Beispiel die mobile Darstellung oder die Kontaktaufnahme?";
       else if(/(premium|enthalten|inklusive|unterschied|support)/.test(q) && /wartung/.test(q) && !/kosten|preis|wie teuer|zusaetzlich/.test(q))
-        detail=topics.premium.answer+" Support hilft bei Bedienfragen. Neue Funktionen und Inhaltsänderungen vereinbaren wir separat.";
+        detail=topics.premium.answer+" Support hilft bei Bedienfragen. Neue Funktionen und Inhaltsänderungen sind separat zu vereinbaren.";
       if(detail){lastRequest=raw;pending="";return result(detail,{direct:true});}
     }
-    if(label==="human" || /\b(mensch|mitarbeiter|kontakt|telefonnummer)\b/.test(q))
-      return result("Das Team kann dir persönlich weiterhelfen. Möchtest du eine Rückrufnotiz vorbereiten?",{action:"offer"});
+    if((prices && /\bleon\b/.test(q)) || label==="human" || /\b(mensch|mitarbeiter|kontakt|telefonnummer)\b/.test(q))
+      return result(prices ? "Leon Schächtel ist dein persönlicher Ansprechpartner. Möchtest du eine Rückrufnotiz für ihn vorbereiten?" : "Möchtest du eine Rückrufnotiz für den Betrieb vorbereiten?",{action:"offer"});
     if(/^(hallo|hey|guten tag|guten morgen|hi|moin|servus|hallo finn|hey finn|guten abend)$/.test(q)) return result(profile.welcome);
     if(label==="greet" && !/kost|preis|website|chatbot/.test(q)) return result(profile.welcome);
     if(label==="thanks" && q.split(" ").length<=4) return result("Gerne. Was möchtest du noch klären?");
     if(pending==="date" && !/preis|kost|teuer/.test(q) && /\d|woche|monat|ende|anfang|bald|sofort/.test(q)){
       lastRequest=("Website · Wunschtermin und Umfang · "+raw).slice(0,480);pending="";
-      return result("Ich kann das als Wunsch für das Erstgespräch festhalten. Das Team prüft, ob der Termin passt.",{action:"offer"});
+      return result("Ich kann das als Wunsch für das Erstgespräch festhalten. Leon prüft, ob der Termin passt.",{action:"offer"});
     }
     if(prices) {
       if(/\b(alle (pakete|preise)|paketvergleich|preisliste|pakete vergleichen)\b/.test(q)) {
@@ -101,13 +107,13 @@ export function newDialog(profile) {
       }
       if(/betreuung|pflegepaket/.test(q) && /\b(muss|muesste|pflicht|noetig|notwendig|verpflichtend|zwingend|obligatorisch)\b/.test(q)){
         lastRequest=raw;
-        return result("Nein, die Betreuung ab "+money(prices.care)+" pro Monat ist freiwillig. Finn lässt sich einzeln einrichten. Je nach KI-Dienst können separate Gebühren anfallen.");
+        return result("Nein, die Betreuung ab "+money(prices.care)+" pro Monat ist freiwillig. Finn lässt sich einzeln einrichten. Nur bei vereinbarter externer KI sind zusätzliche Nutzungsgebühren möglich.");
       }
       const includes = {
         web:/\b(website\w*|webseite\w*|homepage\w*|hompage|webdesign|internetauftritt|internetseite|onepager|one pager|landingpage|starter\w*|eine seite)\b/,
         pro:/\b(pro(?! monat| jahr| stunde| tag)|propaket|mehrere|mehrseitig\w*|unterseiten|cms)\b/,
         premium:/\b(premium\w*|sonderfunktionen|mehr als acht seiten)\b/,
-        bot:/\b(finn|bot|chatbot\w*|chat bot|ki assistent\w*|chatfunktion)\b/,
+        bot:/\b(finn|digitale\w* assistent\w*|bot|chatbot\w*|chat bot|ki assistent\w*|chatfunktion)\b/,
         care:/\b(betreuung\w*|pflege|pflegepaket|wartung\w*|websitepflege|updates)\b/,
       };
       const query=q.replace(/^(hallo |moin |hey |hi )?finn (?=was |warum |wie |wann |kann|welche|bitte |ich |gibt |rechn)/,"");
@@ -173,9 +179,9 @@ export function newDialog(profile) {
     if(last && topics[last] && /^(mehr|und sonst|was noch|was genau)$/.test(q)) return result(topics[last].answer);
     if(pending==="offer" && lastRequest && (lastRequest+" · "+raw).length<=480) {
       lastRequest=(lastRequest+" · "+raw).slice(0,480);
-      return result("Ich halte das als freie Anfrage fest. Soll das Team dich dazu zurückrufen?",{action:"offer"});
+      return result(prices ? "Soll ich zu diesem Anliegen einen Rückruf durch Leon vorbereiten?" : "Soll ich dazu eine Rückrufnotiz vorbereiten?",{action:"offer"});
     }
     lastRequest=raw;pending="offer";
-    return result("Dazu habe ich keine bestätigte Information. Was genau möchtest du klären? Ich kann dein Anliegen auch so für einen Rückruf übernehmen.",{action:"offer",unknown:true});
+    return result(prices ? "Das kann Leon persönlich mit dir klären. Du kannst ihm schreiben oder hier einen Rückruf vorbereiten." : "Dazu habe ich keine bestätigte Information. Soll ich eine Rückrufnotiz vorbereiten?",{action:"offer",unknown:true});
   };
 }

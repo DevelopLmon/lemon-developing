@@ -110,3 +110,12 @@ test("Finn als Anrede und als Zusatzleistung unterscheiden",()=>{
   assert.deepEqual(newDialog(agency)("Finn, was kostet Pro?").selection,["pro"]);
   assert.match(newDialog(agency)("Zeig alle Pakete").text,/Starter ab 499 €.*Pro ab 999 €.*Premium ab 1.999 €/);
 });
+
+test("Finn erklärt Betreuung, lokale Antworten und persönlichen Kontakt", () => {
+  const ask = newDialog(agency);
+  assert.match(ask("Wie kann ich die Betreuung kündigen?").text, /14 Tagen Frist zum Monatsende/);
+  assert.match(ask("Wie funktioniert Finn?").text, /vorbereitete Antworten/);
+  assert.match(ask("Wer ist der Inhaber?").text, /Leon Schächtel/);
+  assert.match(ask("Wie erreiche ich Leon?").text, /Leon Schächtel/);
+  assert.deepEqual(ask("Was kostet ein digitaler Assistent?").selection, ["bot"]);
+});

@@ -33,12 +33,12 @@ export function mailDesign(kind: Letter, preview?: InquiryFields) {
       <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px">${value("message", "message")}</div>
     </div>
     ${preview ? "" : `<p style="margin:18px 0 0"><a href="${siteUrl}/admin/anfragen" style="color:#244078">Anfragen öffnen</a></p>`}` : `
-    <p style="margin:0 0 18px">Vielen Dank für deine Nachricht. Wir schauen uns deine Anfrage an und melden uns persönlich bei dir.</p>
+    <p style="margin:0 0 18px">Vielen Dank für deine Nachricht. Ich sehe mir dein Anliegen an und melde mich persönlich bei dir.</p>
     <div style="background:#eff5ff;padding:18px;border-radius:12px">
       <strong style="color:#244078">Wie geht es weiter?</strong>
-      <p style="margin:6px 0 0">Im kostenlosen Erstgespräch klären wir, was deine Website leisten soll, wie viel sie kosten würde und wann wir starten könnten.</p>
+      <p style="margin:6px 0 0">Im kostenlosen Erstgespräch klären wir Ziel, Umfang und Zeitplan. Den verbindlichen Gesamtpreis erhältst du mit meinem individuellen Angebot.</p>
     </div>
-    <p style="margin:20px 0 0">Bis bald<br><strong>Dein Team von CoreSites Studio</strong></p>`;
+    <p style="margin:20px 0 0">Viele Grüße aus Zeven<br><strong>Leon Schächtel</strong></p><p style="font-size:14px">Diese automatische E-Mail bestätigt nur den Eingang deiner Anfrage. Sie ist weder eine Auftrags- noch eine Terminbestätigung.</p>`;
   return `<div lang="de" style="background:#f1f5fc;color:#263550;font:16px/1.55 Arial,sans-serif">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:white;table-layout:fixed">
       <tr><td bgcolor="#090f1f" style="padding:22px 6%;background:#090f1f;color:white">

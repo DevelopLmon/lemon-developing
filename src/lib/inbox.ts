@@ -24,7 +24,7 @@ export function describeRequest(text: string) {
   const [first, ...rest] = message.split("\n\n");
   const options = first.split(" · ");
   const recognized = options.every(label =>
-    /^(Paket (Starter|Pro|Premium)|KI-Chatbot( \(einmalige Einrichtung\))?|Monatliche Betreuung)$/.test(label));
+    /^(Paket (Starter|Pro|Premium)|(?:KI-Chatbot|Finn)( \(einmalige Einrichtung\))?|Monatliche Betreuung)$/.test(label));
   const services = recognized ? options.map(s => s.replace(" (einmalige Einrichtung)", "")) : [];
   if (subject) services.unshift(subject[1]);
   const note = recognized ? rest.join("\n\n") : message;

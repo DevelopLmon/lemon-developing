@@ -235,7 +235,7 @@ test("Vorschau nutzt nur eine separate Testvorlage und lässt eigene Angaben im 
   assert.deepEqual([service, template, key], ["service-test", "template-preview", "public-test"]);
   assert.equal(params.from_email, contactExample.email);
   assert.match(params.message, /^\[TEST\].*Kontaktformular/);
-  assert.match(params.message, /Paket Starter.*KI-Chatbot.*Monatliche Betreuung/);
+  assert.match(params.message, /Paket Starter.*Finn.*Monatliche Betreuung/);
   assert.match(params.message, /Mittwoch ab 14 Uhr/);
   assert.equal(params.to_email, undefined);
   assert.equal(await f.db.inquiry.count(), 0);
@@ -251,7 +251,7 @@ test("Posteingang trennt Paket und Finn-Rückruf von freiem Text", async t => {
   const combined = inquiryMessage("Pro", { chatbot: true, care: true },
     "Rückruf gewünscht · morgen ab 10 Uhr\nAnliegen · " + note);
   assert.deepEqual(describeRequest(combined), {
-    services: ["Paket Pro", "KI-Chatbot", "Monatliche Betreuung"], callback: "morgen ab 10 Uhr", note,
+    services: ["Paket Pro", "Finn", "Monatliche Betreuung"], callback: "morgen ab 10 Uhr", note,
   });
   assert.equal(describeRequest("Paket Pro mit Änderungswunsch\n\n" + note).note, "Paket Pro mit Änderungswunsch\n\n" + note);
   assert.equal(describeRequest(note).callback, "");
@@ -405,4 +405,53 @@ test("Das runde Profilbild kommt nur über die Verwaltung auf die Live-Seite", a
   assert.equal((await send(null)).status,200);
   assert.equal(await publishedPortrait(),null);
   assert.equal(f.requests.length,0);
+});
+
+test("Büro erhält berechnete Beträge, Rückruf und frühere Anfragen bleiben lesbar", async t => {
+  const f = await fixture(t);
+  const { describeRequest } = f.load("@/lib/inbox");
+  assert.deepEqual(describeRequest("KI-Chatbot (einmalige Einrichtung)\n\nAlt").services, ["KI-Chatbot"]);
+  const selection = { choice:"Pro", extras:{chatbot:true, care:true}, once:1 };
+  const message = f.load("@/lib/offers").inquiryMessage("Pro", selection.extras,
+    "Rückruf gewünscht · morgen\nAnliegen · Neue Website");
+  assert.equal((await f.submit({ selection:{...selection, choice:"Privat"} })).status, 400);
+  assert.equal((await f.submit({ selection:{...selection, extras:{chatbot:"no"}} })).status, 400);
+  assert.equal((await f.submit({ selection, message })).status, 200);
+  assert.match(f.requests[0].data.text, /einmalig ab 1\.298 € · monatlich ab 49 €/);
+  const saved = await f.db.inquiry.findFirst();
+  assert.equal(saved.message, message);
+  assert.equal(describeRequest(saved.message).callback, "morgen");
+  assert.equal(await f.db.inquiry.count(), 1);
+});
+
+test("Alle Pakete und Extras mit geänderten Centpreisen in Finn, Formular und Büromail", async t => {
+  const f = await fixture(t);
+  const { priceEstimate, officeEstimate } = f.load("@/lib/offers");
+  const { newDialog } = await import("../public/finn/engine.mjs");
+  const { studio } = await import("../public/finn/profiles.mjs");
+  const prices = { starter:440.55, pro:975.90, premium:2010.75, chatbot:298.67, care:48.55 };
+  const profile = studio(prices);
+  for (const choice of ["","Starter","Pro","Premium"]) for (const chatbot of [false,true]) for (const care of [false,true]) {
+    const extras = {chatbot,care};
+    const line = officeEstimate(prices,{choice,extras});
+    if (!choice && !chatbot && !care) {assert.equal(line, "");continue;}
+    const question = [choice, chatbot && "Finn", care && "Betreuung"].filter(Boolean).join(" mit ");
+    const answer = newDialog(profile)(question);
+    const {once,monthly} = priceEstimate(prices,choice,extras);
+    for(const n of [once,monthly].filter(Boolean)) {
+      const rate = n.toLocaleString("de-DE") + " €";
+      assert.ok(answer.text.includes(rate),question);
+      assert.ok(line.includes(rate),question);
+    }
+    assert.equal(line.includes("monatlich"),care);
+  }
+});
+
+test("Fehlerhafte Adressen führen weder zu einem Eintrag noch zu einer Mail", async t => {
+  const f = await fixture(t);
+  for(const email of ["..@example.org", "anna..b@example.org", "a@-example.de", "a@firma-.de", "a@firma..de"]) {
+    assert.equal((await f.submit({ email })).status, 400);
+  }
+  assert.equal(await f.db.inquiry.count(), 0);
+  assert.equal(f.requests.length, 0);
 });

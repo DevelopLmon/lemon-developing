@@ -6,13 +6,13 @@ import { prisma } from "@/lib/prisma";
 import ContentEditor from "@/components/admin/ContentEditor";
 
 const DEFAULT_CONTENT = [
-  { key: "hero_title", label: "Hero: Haupttitel", section: "Hero", value: "Digitale Lösungen\nfür lokale Betriebe." },
-  { key: "hero_subtitle", label: "Hero: Untertitel", section: "Hero", value: "Mit einer klaren Website finden Kunden dein Angebot und fragen direkt bei dir an. Unser Chatbot Finn beantwortet häufige Fragen, auch nach Feierabend." },
-  { key: "services_title", label: "Services: Titel", section: "Services", value: "Was wir für dich tun" },
+  { key: "hero_title", label: "Hero: Haupttitel", section: "Hero", value: "Digitale Lösungen\nfür lokale Unternehmen" },
+  { key: "hero_subtitle", label: "Hero: Untertitel", section: "Hero", value: "Ich entwickle Websites und digitale Assistenten, damit Kunden dein Angebot finden und direkt anfragen können. Für individuelle Webanwendungen prüfe ich zuerst, was sich in deinem Betrieb umsetzen lässt." },
+  { key: "services_title", label: "Services: Titel", section: "Services", value: "Was würde dir im Alltag helfen?" },
   { key: "pricing_starter_price", label: "Paket Starter: Preis", section: "Preise", value: String(defaultPrices.starter).replace(".", ",") },
   { key: "pricing_pro_price", label: "Paket Pro: Preis", section: "Preise", value: String(defaultPrices.pro).replace(".", ",") },
   { key: "pricing_premium_price", label: "Paket Premium: Preis", section: "Preise", value: String(defaultPrices.premium).replace(".", ",") },
-  { key: "pricing_chatbot_price", label: "KI-Chatbot · Einrichtung in Euro", section: "Preise", value: String(defaultPrices.chatbot).replace(".", ",") },
+  { key: "pricing_chatbot_price", label: "Finn · Einrichtung in Euro", section: "Preise", value: String(defaultPrices.chatbot).replace(".", ",") },
   { key: "pricing_care_price", label: "Betreuung · Monatspreis in Euro", section: "Preise", value: String(defaultPrices.care).replace(".", ",") },
   { key: "contact_phone", label: "Kontakt: Telefon", section: "Kontakt", value: studio.phone },
   { key: "contact_email", label: "Kontakt: E-Mail", section: "Kontakt", value: studio.email },

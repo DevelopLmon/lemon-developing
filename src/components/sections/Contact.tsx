@@ -7,7 +7,7 @@ import MailPreview from "@/components/admin/MailPreview";
 import { stageDraft } from "@/lib/previewDraft";
 import { useInquiry } from "./InquiryProvider";
 import { studio, subjects, type Subject } from "@/lib/studio";
-import { euro, inquiryMessage, packages } from "@/lib/offers";
+import { euro, inquiryMessage, officeEstimate, packages } from "@/lib/offers";
 import Estimate from "./Estimate";
 import { limits, readInquiry, saveInquiry, type InquiryFields } from "@/lib/inquiry";
 import { emailJsConfig } from "@/lib/emailJs";
@@ -153,11 +153,11 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
     if (loading) return;
     const raw = Object.fromEntries(new FormData(e.currentTarget));
     const summary = inquiryMessage(choice, extras, String(raw.message ?? ""));
-    const custom = topic !== "open" && !(topic === "web" && choice) && !(topic === "bot" && extras.chatbot);
+    const custom = topic !== "open" && !(topic === "care" && extras.care) && !(topic === "web" && choice) && !(topic === "bot" && extras.chatbot);
     const message = (custom ? "Thema · " + subjects[topic] + "\n\n" : "") + summary;
     const fields = readInquiry({ ...raw, message });
-    if (!fields) {
-      setError("Bitte prüfe deinen Namen, die E-Mail-Adresse und gegebenenfalls die Telefonnummer.");
+    if (raw.website_url || !fields) {
+      setError("Bitte prüfe deinen Namen, deine E-Mail-Adresse und die Telefonnummer, falls du sie angegeben hast.");
       return;
     }
     setError("");
@@ -174,10 +174,10 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
     setStatus("saving");
     let legacyEmail;
     try {
-      legacyEmail = await saveInquiry(fields, String(raw.website_url || ""));
+      legacyEmail = await saveInquiry(fields, String(raw.website_url || ""), { choice, extras });
     } catch (cause) {
       setStatus("idle");
-      setError(cause instanceof Error && cause.message === "limit" ? "Zu viele Versuche. Bitte warte einige Minuten oder schreibe uns direkt per E-Mail." : "Wir konnten den Eingang nicht bestätigen. Deine Eingaben sind noch da. Versuche es erneut oder schreibe uns per E-Mail.");
+      setError(cause instanceof Error && cause.message === "limit" ? "Zu viele Versuche. Bitte warte einige Minuten oder schreib mir direkt per E-Mail." : "Der Eingang wurde nicht bestätigt. Deine Eingaben bleiben erhalten. Bitte prüfe zuerst dein Postfach oder melde dich per E-Mail bei mir.");
       return;
     }
     setStatus("saved");
@@ -186,7 +186,8 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
     // Keep an existing EmailJS setup only until server delivery is configured.
     if (!legacyEmail) return;
     try {
-      await sendBrowserMail(fields);
+      const estimate = officeEstimate(prices, { choice, extras });
+      await sendBrowserMail({ ...fields, message: [fields.message, estimate].filter(Boolean).join("\n\n") });
     } catch {
       console.warn("Anfrage gespeichert. E-Mail-Benachrichtigung nicht bestätigt.");
     }
@@ -197,8 +198,8 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
       <div className="cs-wrap cs-split">
         <div>
           <p className="cs-kicker">Kontakt</p>
-          <h2 id="contact-title">Was hast du vor?</h2>
-          <p className="cs-lead">Was soll für dich oder deine Kunden einfacher werden? Beschreibe kurz dein Vorhaben. Wir melden uns für ein kostenloses, unverbindliches Erstgespräch.</p>
+          <h2 id="contact-title">Dein persönliches Erstgespräch</h2>
+          <p className="cs-lead">Was soll für dich oder deine Kunden einfacher werden? Beschreibe kurz dein Vorhaben. Ich melde mich persönlich bei dir. Das erste Gespräch ist kostenlos und unverbindlich.</p>
           <div className="cs-methods">
             {contactMethods.map(m => (
               <a href={m.href} key={m.href} rel="noopener noreferrer">
@@ -211,7 +212,7 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
           {status === "saved" ? (
             <div role="status">
               <h3>{preview ? "Vorschau abgeschlossen." : "Deine Anfrage ist angekommen."}</h3>
-              <p>{preview ? "Die Eingaben waren gültig. Es wurde nichts gespeichert oder verschickt." : "Wir melden uns bei dir, um die nächsten Schritte zu besprechen."}</p>
+              <p>{preview ? "Die Eingaben waren gültig. Es wurde nichts gespeichert oder verschickt." : "Vielen Dank! Ich melde mich persönlich bei dir. Damit ist noch kein Auftrag erteilt und kein Termin vereinbart."}</p>
               <button type="button" className="cs-button cs-outline" onClick={() => setStatus("idle")}>Weitere Anfrage</button>
             </div>
           ) : (
@@ -243,7 +244,7 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
                   </select>
                 </label>
                 {(topic === "software" || topic === "automation") &&
-                  <p className="cs-note">Wir prüfen die Machbarkeit zuerst mit dir. Preis auf Anfrage. Die folgenden Pakete und Extras sind optional und werden getrennt kalkuliert.</p>}
+                  <p className="cs-note">Ich prüfe zuerst die Machbarkeit. Den Preis erhältst du auf Anfrage. Die folgenden Pakete und Extras sind optional und werden getrennt kalkuliert.</p>}
                 <div className="cs-pick">
                   <span id="choose-package">Website-Paket</span>
                   <div className="cs-options" role="group" aria-labelledby="choose-package">
@@ -259,7 +260,7 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
                   <span>Optionale Leistungen</span>
                   <label>
                     <input type="checkbox" checked={extras.chatbot} onChange={() => toggle("chatbot")} />
-                    <span>KI-Chatbot · ab {euro(prices.chatbot)} einmalig</span>
+                    <span>Finn · ab {euro(prices.chatbot)} einmalig</span>
                   </label>
                   <label>
                     <input type="checkbox" checked={extras.care} onChange={() => toggle("care")} />
@@ -284,9 +285,9 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
                 </div>
                 <label>Dein Projekt
                   <textarea rows={4} name="message" maxLength={limits.message - 190}
-                    placeholder="Wie können wir dir helfen?" />
+                    placeholder="Was möchtest du erreichen?" />
                 </label>
-                <p className="cs-note">* Pflichtfelder · <a href={preview ? "/datenschutz.html" : "/datenschutz"} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a></p>
+                <p className="cs-note">Deine Anfrage ist unverbindlich. * Pflichtfelder · <a href={preview ? "/datenschutz.html" : "/datenschutz"} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a></p>
                 {error && <p role="alert">{error}</p>}
                 {preview && status === "preview" && officePreview && (
                   <div ref={previewRef} className="cs-mail-preview" tabIndex={-1} role="region" aria-labelledby="office-title">
@@ -298,7 +299,7 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
                       <div><dt>Telefon</dt><dd>{officePreview.phone || "Keine Angabe"}</dd></div>
                       <div><dt>E-Mail</dt><dd>{officePreview.email}</dd></div>
                     </dl>
-                    {officePreview.message && <p className="cs-mail-text">{sampleMail?.message ?? officePreview.message}</p>}
+                    {officePreview.message && <p className="cs-mail-text">{sampleMail?.message ?? [officePreview.message, officeEstimate(prices, { choice, extras })].filter(Boolean).join("\n\n")}</p>}
                     <div className="cs-mail-actions">
                       <MailPreview fields={officePreview}/>
                       {process.env.NEXT_PUBLIC_STUDIO_TEST_TEMPLATE && <button className="cs-inbox-link" type="button" onClick={() => {

@@ -39,7 +39,7 @@ export default function Estimate({ compact = false }: { compact?: boolean }) {
               {once > 0 && <span>Einmalig ab <b>{euro(once)}</b></span>}
               {monthly > 0 && <span>Monatlich ab <b>{euro(monthly)}</b></span>}
             </p>
-            <p className="cs-note">{taxNotice}{extras.chatbot && " Mögliche KI-Nutzungskosten kommen hinzu."}
+            <p className="cs-note">Unverbindliche Schätzung. {taxNotice}{extras.chatbot && " Nur bei vereinbarter externer KI können zusätzliche Nutzungsgebühren anfallen."}
               {extras.care && choice && " Die Betreuung beginnt nach dem enthaltenen Support oder der Wartung."}
             </p>
           </div>

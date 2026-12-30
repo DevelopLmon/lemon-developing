@@ -8,15 +8,15 @@ export default function Footer() {
     <footer className="cs-footer">
       <div className="cs-wrap">
         <div className="cs-foot-grid">
-          <div><Brand /><p>Websites und digitale Assistenten aus Zeven. Persönlich geplant, von der ersten Idee bis zur laufenden Betreuung.</p></div>
+          <div><Brand /><p>Das Digitalstudio von Leon Schächtel in Zeven. Websites, digitale Assistenten und persönliche Betreuung für lokale Unternehmen.</p></div>
           <nav aria-label="Seitenbereiche">
             <strong>Studio</strong>
             {navigation.filter(([,id])=>!["services","finn"].includes(id)).map(([label,id]) =>
               <a key={id} href={"#" + id}>{label}</a>)}
           </nav>
-          <nav aria-label="Unsere Leistungen">
+          <nav aria-label="Leistungsübersicht">
             <strong>Leistungen</strong>
-            <a href="#angebot-web">Webdesign</a><a href="#finn">Chatbot Finn</a>
+            <a href="#angebot-web">Webdesign</a><a href="#finn">Assistent Finn</a>
             <a href="#extras">Betreuung</a><a href="#angebot-software">Softwareideen</a>
             <a href="#angebot-automation">Automatisierung</a>
           </nav>

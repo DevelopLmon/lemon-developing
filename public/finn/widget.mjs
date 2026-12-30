@@ -80,7 +80,7 @@ class FinnChat extends HTMLElement {
       try{
         const url=new URL(profile.contact,location.href);
         if(url.protocol!=="https:" && !(url.origin===location.origin && url.protocol==="http:")) return;
-        const link=element("a",useOffice()?"Direkt zum Kontakt":"Zum Betrieb");link.href=url.href;
+        const link=element("a",useOffice()?"Persönlicher Kontakt":"Zum Betrieb");link.href=url.href;
         actions.append(link);
       }catch{ /* Ignore invalid optional URLs. */ }
     };
@@ -104,7 +104,7 @@ class FinnChat extends HTMLElement {
       log.replaceChildren();actions.replaceChildren();
       compose.reset();review.reset();feedback.textContent="";
       tabs.forEach((tab,i)=>tab.setAttribute("aria-pressed",String((i===0)===useOffice())));
-      $(".mode").textContent="Lokale KI";
+      $(".mode").textContent="Automatisch";
       $(".note").textContent=demo()?"Nur Beispieldaten verwenden. Kein Versand.":"Keine sensiblen Daten eingeben. Antworten können Fehler enthalten.";
       callback.hidden=false;
       showChat();
@@ -168,7 +168,7 @@ class FinnChat extends HTMLElement {
         if(typeof answer!=="string"||!answer) throw Error();
         say("OpenAI · "+answer);
       }catch{
-        if(n===generation) say("Keine Online-Antwort verfügbar. Du kannst direkt mit dem Team klären, was noch offen ist.");
+        if(n===generation) say("Keine Online-Antwort verfügbar. Leon hilft dir persönlich weiter.");
       }finally{if(n===generation){typing.hidden=true;actions.replaceChildren();contact();scroll();}}
     }
     function send(question){
@@ -200,14 +200,14 @@ class FinnChat extends HTMLElement {
       } else {
         if(r.action==="offer") actions.append(button("Ja, Rückruf vorbereiten",openNote));
         if(r.selection?.length && useOffice()) actions.append(button("Für meine Anfrage auswählen",()=>{
-          if(handoff("finn-selection",r.selection)) say("Auswahl ins Anfrageformular übernommen.","confirmed");
+          if(handoff("finn-selection",r.selection)) say("Deine Auswahl steht im Formular. Du kannst sie dort prüfen und unverbindlich anfragen.","confirmed");
           else say("Deine Auswahl wurde nicht geändert.");
         }));
         if(r.topic==="quote" && !r.selection?.includes("care")) actions.append(button("Und mit Betreuung?",()=>send("Und mit Betreuung?")));
         if(r.unknown || r.direct || r.action==="offer") contact();
         if(online && useOffice() && r.unknown && !/[@]|\d{4}|https?:|www\./i.test(question)){
           const btn=button("Diese Frage an OpenAI senden",()=>onlineAnswer(question,btn));
-          actions.append(element("small","Optional wird nur deine letzte Frage übertragen. Keine persönlichen Daten senden."),btn);
+          actions.append(element("small","Mit dem Klick willigst du ein, dass OpenAI deine letzte Frage für eine Antwort verarbeitet. Bitte gib keine persönlichen Daten ein."),btn);
         }
       }
       scroll();

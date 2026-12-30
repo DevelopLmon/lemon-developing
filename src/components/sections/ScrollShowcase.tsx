@@ -34,22 +34,22 @@ function WebsitePreview() {
 
           {/* Headline */}
           <h1 className="text-2xl md:text-3xl font-black leading-tight mb-3">
-            Mehr Kunden für dein{" "}
+            Digitale Lösungen für dein{" "}
             <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-              lokales Business
+              Unternehmen
             </span>
           </h1>
 
           {/* Subtext */}
           <p className="text-white/50 text-xs mb-4 max-w-xs">
-            Wir erstellen Websites für Restaurants, Friseure, Praxen & Co., die dir planbar neue Anfragen und Kunden bringen.
+            Ich gestalte Websites, auf denen Kunden dein Angebot finden und Kontakt aufnehmen können.
           </p>
 
           {/* TRUST */}
           <div className="flex gap-4 text-[10px] text-white/40 mb-5 flex-wrap justify-center">
-            <span>✔ Mehr Anfragen</span>
-            <span>✔ Lokal sichtbar</span>
-            <span>✔ Conversion-optimiert</span>
+            <span>Kontaktformular</span>
+            <span>Regionale Inhalte</span>
+            <span>Für Handy und PC</span>
           </div>
 
           {/* CTA */}

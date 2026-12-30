@@ -33,11 +33,26 @@ export function priceEstimate(prices: Prices, choice: Choice, extras: Extras) {
 export function chosenServices(choice: Choice, extras: Extras) {
   return [
     choice && "Paket " + choice,
-    extras.chatbot && "KI-Chatbot (einmalige Einrichtung)",
+    extras.chatbot && "Finn (einmalige Einrichtung)",
     extras.care && "Monatliche Betreuung",
   ].filter(Boolean).join(" · ");
 }
 
 export function inquiryMessage(choice: Choice, extras: Extras, note: string) {
   return [chosenServices(choice, extras), note.trim()].filter(Boolean).join("\n\n");
+}
+
+// Keep rates outside the free-text note so legacy inbox and callback parsing stay intact.
+export type Selection = { choice: Choice; extras: Extras };
+export function validSelection(input: unknown): input is Selection {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return false;
+  const { choice, extras } = input as Selection;
+  return (choice === "" || packages.some(name => name === choice)) &&
+    !!extras && typeof extras.chatbot === "boolean" && typeof extras.care === "boolean";
+}
+
+export function officeEstimate(prices: Prices, selection: Selection) {
+  const { once, monthly } = priceEstimate(prices, selection.choice, selection.extras);
+  const items = [once && "einmalig ab " + euro(once), monthly && "monatlich ab " + euro(monthly)].filter(Boolean);
+  return items.length ? "Unverbindliche Schätzung · " + items.join(" · ") : "";
 }

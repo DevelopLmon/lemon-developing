@@ -48,14 +48,14 @@ export default function ProjectPreview() {
   return (
     <div className="cs-showcase" ref={panel} data-moving={playing && visible && !hovered} role="group" aria-label="Projektvorschau">
       <a className="cs-window" href={current.url} target="_blank" rel="noopener noreferrer"
-        aria-label={"Demo · " + current.title + " in einem neuen Tab öffnen"}
+        aria-label={current.kind + " · " + current.title + " in einem neuen Tab öffnen"}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         onFocus={() => setPlaying(false)}>
         <span className="cs-chrome" aria-hidden="true">
           <i /><i /><i />
           <span className="cs-preview-title">
             {projects.map((project, index) => (
-              <span key={project.key} data-current={active === index}>Demo · {project.title}</span>
+              <span key={project.key} data-current={active === index}>{project.kind} · {project.title}</span>
             ))}
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"

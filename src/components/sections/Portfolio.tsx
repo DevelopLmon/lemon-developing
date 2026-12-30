@@ -11,7 +11,7 @@ type Project = (typeof projects)[number];
 function Phone({ project }: { project: Project }) {
   return (
     <span className="cs-device">
-      <Image className="cs-screen" src={project.phone} alt={"Mobile Startseite der Demo " + project.title}
+      <Image className="cs-screen" src={project.phone} alt={"Mobile Ansicht von " + project.title}
         width={780} height={1624} sizes="(max-width: 760px) 65vw, 300px"
         unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"} />
     </span>
@@ -26,14 +26,14 @@ export default function Portfolio() {
     <section className="cs-section cs-first" id="portfolio" aria-labelledby="gallery-title">
       <div className="cs-wrap">
         <p className="cs-kicker">Projekte</p>
-        <h2 id="gallery-title">{projects.length === 1 ? "Eine Demo aus der Region" : "Demos aus der Region"}</h2>
+        <h2 id="gallery-title">Ausgewählte Projekte</h2>
         <div className="cs-work">
           {projects.map(project => (
             <article key={project.key}>
               <div className="cs-project-cover">
                 <span className="cs-window">
                   <span className="cs-chrome" aria-hidden="true">
-                    <i /><i /><i /><span>Demo · {project.type}</span>
+                    <i /><i /><i /><span>{project.kind} · {project.type}</span>
                   </span>
                   <span className="cs-frame">
                     <Image src={project.image} alt={project.alt} width={1520} height={855}
@@ -56,7 +56,7 @@ export default function Portfolio() {
               <div className="cs-project-copy">
                 <div className="cs-worktitle">
                   <h3>{project.title}</h3>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={"Demo öffnen für " + project.title}>Demo öffnen <LinkArrow /></a>
+                  <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " in einem neuen Tab öffnen"}>{project.kind === "Demo" ? "Demo öffnen" : "Projekt öffnen"} <LinkArrow /></a>
                 </div>
                 <p>{project.goal}</p>
                 <Disclosure className="cs-case" title="Einblick ins Projekt">

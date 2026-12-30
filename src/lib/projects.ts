@@ -1,8 +1,13 @@
-export const projects = [
+// Add commissioned work only after the client has approved public use of the name and media.
+type Project = {
+  key: string; kind: "Demo" | "Kundenprojekt"; title: string; type: string;
+  goal: string; feature: string; url: string; image: string; phone: string; alt: string;
+};
+export const projects: Project[] = [
   {
-    key: "bademuehlen", title: "Bademühlen", type: "Dorfleben",
-    goal: "Wann findet das nächste Dorffest statt? Wo beginnt der Wanderweg? Die Demo zeigt, wie Einwohner und Gäste sich rund um Bademühlen orientieren können.",
-    feature: "Vom Mühlenteich führt die Startseite zur Geschichte des Ortes und zu Ausflugszielen. Der Kalender bündelt Termine. Unter „Natur & Wandern“ finden Besucher Ideen für ihren nächsten Spaziergang.",
+    key: "bademuehlen", kind: "Demo", title: "Bademühlen", type: "Dorfleben",
+    goal: "Eigenständiges Demoprojekt von CoreSites Studio ohne Kundenauftrag. Der Entwurf zeigt, wie Einheimische und Gäste Termine und Ausflugsziele in Bademühlen finden.",
+    feature: "Die Startseite führt vom Mühlenteich zur Ortsgeschichte. Der Kalender bündelt Veranstaltungen. Unter „Natur & Wandern“ lassen sich Spaziergänge planen. Die Vorschau zeigt beide Bildschirmgrößen.",
     url: "https://pony-mud-30754269.figma.site/",
     image: "/portfolio/bademuehlen-desktop.webp",
     phone: "/portfolio/bademuehlen-mobil.webp",

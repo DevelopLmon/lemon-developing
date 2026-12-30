@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "CoreSites Studio – Websites und KI-Chatbots für lokale Betriebe in Zeven";
+export const alt = "CoreSites Studio – Digitale Lösungen für lokale Unternehmen in Zeven";
 export const size = {width:1200,height:630};
 export const contentType = "image/png";
 export const dynamic = "force-static";
@@ -17,8 +17,8 @@ export default async function Cover() {
         <img alt="CoreSites Studio" src={"data:image/svg+xml;base64,"+logo} width={330} height={61} />
         <span>Zeven und Umgebung</span>
       </div>
-      <div style={{display:"flex",fontSize:87,marginTop:80,letterSpacing:"-3px",fontWeight:700}}>Digitale Lösungen</div>
-      <div style={{display:"flex",fontSize:87,letterSpacing:"-3px",fontWeight:700,color:"#8bcfff"}}>für lokale Betriebe.</div>
-      <div style={{display:"flex",fontSize:34,marginTop:65,color:"#d1def5"}}>Webdesign · KI-Chatbots · Betreuung</div>
+      <div style={{display:"flex",fontSize:80,marginTop:80,letterSpacing:"-3px",fontWeight:700}}>Digitale Lösungen</div>
+      <div style={{display:"flex",fontSize:80,letterSpacing:"-3px",fontWeight:700,color:"#8bcfff"}}>für lokale Unternehmen</div>
+      <div style={{display:"flex",fontSize:34,marginTop:65,color:"#d1def5"}}>Webdesign · Digitale Assistenten · Betreuung</div>
     </div>,size);
 }
