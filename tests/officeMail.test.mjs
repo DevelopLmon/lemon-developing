@@ -455,3 +455,18 @@ test("Fehlerhafte Adressen führen weder zu einem Eintrag noch zu einer Mail", a
   assert.equal(await f.db.inquiry.count(), 0);
   assert.equal(f.requests.length, 0);
 });
+
+test("Spamschutz und Eingabegrenzen verhindern Speicherung und Versand", async t => {
+  const f = await fixture(t);
+  assert.equal((await f.submit({ website_url: "Testfeld" })).status, 400);
+  assert.equal((await f.submit({}, { origin: "https://other.invalid" })).status, 403);
+  assert.equal((await f.submit({}, { "content-type": "text/plain" })).status, 415);
+  assert.equal((await f.submit({ message: "x".repeat(33000) })).status, 413);
+  assert.equal(await f.db.inquiry.count(), 0);
+  assert.equal(f.requests.length, 0);
+  for (let i = 0; i < 6; i++) assert.equal((await f.submit()).status, 200);
+  const sent = f.requests.length;
+  assert.equal((await f.submit()).status, 429);
+  assert.equal(await f.db.inquiry.count(), 6);
+  assert.equal(f.requests.length, sent);
+});
