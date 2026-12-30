@@ -248,7 +248,8 @@
   }
   .cs-location svg { width:20px; height:20px; }
   .cs-intro .cs-caption { margin-top:16px; }
-  .cs-showcase { width:min(100%,520px); margin:28px auto 0; }
+  /* The interactive portfolio follows the intro in the single-column layout. */
+  .cs-hero .cs-showcase { display:none; }
   .cs-hero { background:radial-gradient(ellipse at 50% 40%,#13204596 0,transparent 72%); }
   .cs-first { border-top:0; padding-top:0; }
   .cs-first .cs-wrap { padding-top:clamp(26px,7vw,38px); border-top:1px solid #a4c7f54a; }
