@@ -1,7 +1,11 @@
+import { legalMetadata } from "@/lib/legalMetadata";
 import StudioPage, { Address } from "@/components/StudioPage";
-import { taxNotice, siteUrl, studio } from "@/lib/studio";
+import { taxNotice, studio } from "@/lib/studio";
 
-export const metadata = { title:"Impressum", robots:{index:false}, alternates:{canonical:siteUrl+"/impressum"} };
+export const metadata = legalMetadata(
+  "/impressum", "Impressum",
+  "Anbieter und Kontakt für CoreSites Studio in Zeven. Hier findest du die Anschrift und Kontaktdaten von Leon Schächtel.",
+);
 export default function Impressum() {
   return <StudioPage title="Impressum">
     <h2>Angaben gemäß § 5 DDG</h2>

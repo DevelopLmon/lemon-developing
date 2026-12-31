@@ -2,6 +2,7 @@
 type Project = {
   key: string; kind: "Demo" | "Kundenprojekt"; title: string; type: string;
   goal: string; feature: string; url: string; image: string; phone: string; alt: string;
+  phoneAlt?: string;
 };
 export const projects: Project[] = [
   {
@@ -11,6 +12,7 @@ export const projects: Project[] = [
     url: "https://pony-mud-30754269.figma.site/",
     image: "/portfolio/bademuehlen-desktop.webp",
     phone: "/portfolio/bademuehlen-mobil.webp",
+    phoneAlt: "Bademühlen auf dem Smartphone – Startseite des Demoprojekts mit dem Mühlenteich",
     alt: "Startseite der Bademühlen-Demo mit Blick über den Mühlenteich und Navigation zu Kalender, Natur und Geschichte",
   },
 ];

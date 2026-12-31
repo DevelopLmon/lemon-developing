@@ -31,14 +31,14 @@ export default function Navbar() {
     const closeOutside = (event: PointerEvent) => {
       if (!header.current?.contains(event.target as Node)) setExpanded(false);
     };
-    const observer = new ResizeObserver(schedule);
-    sections.forEach(section => observer.observe(section));
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    sections.forEach(section => observer?.observe(section));
     window.addEventListener("scroll", schedule, { passive:true });
     window.addEventListener("resize", schedule);
     document.addEventListener("pointerdown", closeOutside);
     evaluate();
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       document.removeEventListener("pointerdown", closeOutside);

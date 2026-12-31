@@ -8,11 +8,11 @@ import { projects } from "@/lib/projects";
 
 type Project = (typeof projects)[number];
 
-function Phone({ project }: { project: Project }) {
+function Phone({ project, enlarged = false }: { project: Project; enlarged?: boolean }) {
   return (
     <span className="cs-device">
-      <Image className="cs-screen" src={project.phone} alt={"Mobile Ansicht von " + project.title}
-        width={780} height={1624} sizes="(max-width: 760px) 65vw, 300px"
+      <Image className="cs-screen" src={project.phone} alt={project.phoneAlt ?? ("Mobile Ansicht von " + project.title)}
+        width={780} height={1624} sizes={enlarged ? "(max-width: 385px) 78vw, 300px" : "(max-width: 760px) 22vw, (max-width: 1350px) 13vw, 156px"}
         unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"} />
     </span>
   );
@@ -56,7 +56,10 @@ export default function Portfolio() {
               <div className="cs-project-copy">
                 <div className="cs-worktitle">
                   <h3>{project.title}</h3>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " in einem neuen Tab öffnen"}>{project.kind === "Demo" ? "Demo öffnen" : "Projekt öffnen"} <LinkArrow /></a>
+                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                    {project.kind === "Demo" ? "Demo öffnen" : "Projekt öffnen"}
+                    <span className="sr-only"> – {project.title} in einem neuen Tab</span>{" "}<LinkArrow />
+                  </a>
                 </div>
                 <p>{project.goal}</p>
                 <Disclosure className="cs-case" title="Einblick ins Projekt">
@@ -84,7 +87,7 @@ export default function Portfolio() {
             <button type="button" aria-pressed={mobile} onClick={() => setMobile(true)}>Smartphone</button>
           </div>
           <div className="cs-stage-view">
-            {mobile ? <Phone project={selected}/> :
+            {mobile ? <Phone project={selected} enlarged/> :
               <Image unoptimized src={selected.image} alt={selected.alt} width={1520} height={855} />}
           </div>
         </div>

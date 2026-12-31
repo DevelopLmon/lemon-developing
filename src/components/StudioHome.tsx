@@ -21,7 +21,8 @@ export default async function StudioHome({ customerView = false }:{customerView?
   const prices = await getPrices();
 
   const schema = {
-    "@context":"https://schema.org", "@type":"ProfessionalService", name:studio.name,
+    "@context":"https://schema.org", "@type":"Organization", "@id":siteUrl+"/#studio", name:studio.name,
+    description:"Webdesign, digitale Assistenten und persönliche Website-Betreuung für Betriebe in Zeven und Umgebung.",
     url:siteUrl, logo:siteUrl+"/coresites-studio.svg", image:siteUrl+"/opengraph-image",
     telephone:studio.phone, email:studio.email, areaServed:"Zeven und Umgebung",
     founder:{"@type":"Person",name:studio.owner},
@@ -40,7 +41,7 @@ export default async function StudioHome({ customerView = false }:{customerView?
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}} />
       <a href="#inhalt" className="cs-skip">Zum Inhalt</a>
       <Navbar />
-      <main id="inhalt">
+      <main id="inhalt" tabIndex={-1}>
         <InquiryProvider prices={prices}>
           <Hero starter={prices.starter} />
           <Portfolio />

@@ -7,7 +7,8 @@ import { chosenServices, euro, priceEstimate } from "@/lib/offers";
 import { useInquiry } from "./InquiryProvider";
 
 export default function Estimate({ compact = false }: { compact?: boolean }) {
-  const { prices, choice, extras } = useInquiry();
+  const { prices, choice, extras, topic } = useInquiry();
+  const custom = topic === "software" || topic === "automation";
   const { once, monthly } = priceEstimate(prices, choice, extras);
   const selected = chosenServices(choice, extras);
   const mark = useRef<SVGSVGElement>(null);
@@ -28,6 +29,12 @@ export default function Estimate({ compact = false }: { compact?: boolean }) {
       {selected && (
         <div className={compact ? "cs-quote cs-compact" : "cs-quote"}>
           <div>
+            {custom && (
+              <p className="cs-note">
+                {topic === "software" ? "Software" : "Automatisierung"} kalkuliere ich separat.
+                Die Beträge gelten nur für deine weitere Auswahl.
+              </p>
+            )}
             <strong className="cs-summary" key={selected}>
               <svg ref={mark} className="cs-confirm" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="10" r="10" fill="currentColor" opacity=".16" />

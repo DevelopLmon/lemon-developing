@@ -1,9 +1,12 @@
+import { legalMetadata } from "@/lib/legalMetadata";
 import StudioPage, { Address } from "@/components/StudioPage";
 import { onlineEnabled } from "@/lib/finnOnline";
 import { officeMailStatus } from "@/lib/officeMail";
-import { siteUrl } from "@/lib/studio";
 
-export const metadata = { title:"Datenschutz", robots:{index:false}, alternates:{canonical:siteUrl+"/datenschutz"} };
+export const metadata = legalMetadata(
+  "/datenschutz", "Datenschutz",
+  "Wie CoreSites Studio Daten beim Besuch der Website, bei Anfragen und bei der Nutzung des digitalen Assistenten Finn verarbeitet.",
+);
 export const dynamic = "force-dynamic";
 
 export default function Datenschutz() {

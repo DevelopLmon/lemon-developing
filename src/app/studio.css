@@ -15,6 +15,9 @@
 }
 .cs-wrap { width: min(89%, 1200px); margin-inline: auto; }
 .studio :focus-visible { outline: 3px solid #9edeff; outline-offset: 5px; }
+.studio :where(a,button,input,select,textarea,summary,[tabindex]) {
+  scroll-margin-top: calc(100px + env(safe-area-inset-top, 0px));
+}
 .cs-skip { position: fixed; top: -100px; z-index: 99; left: 3vw; background: #fff; padding: 14px; color: #080b14; }
 .cs-skip:focus { top: 1rem; }
 .studio :is(section,main) { scroll-margin-top: calc(82px + env(safe-area-inset-top, 0px)); }

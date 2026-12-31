@@ -70,6 +70,15 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
   const loading = status === "saving" || delivery === "sending";
 
   const formRef = useRef<HTMLFormElement>(null);
+  const successTitle = useRef<HTMLHeadingElement>(null);
+  const returnToForm = useRef(false);
+  useEffect(() => {
+    if (status === "saved") successTitle.current?.focus();
+    else if (status === "idle" && returnToForm.current) {
+      returnToForm.current = false;
+      formRef.current?.querySelector("select")?.focus();
+    }
+  }, [status]);
   const [officePreview, setOfficePreview] = useState<InquiryFields | null>(null);
   const sampleMail = !customerView && mailTestEnabled && officePreview ? testExample(officePreview, choice, extras) : null;
   const previewRef = useRef<HTMLDivElement>(null);
@@ -211,12 +220,15 @@ export default function Contact({ customerView = false }:{customerView?:boolean}
         <div className="cs-form">
           {status === "saved" ? (
             <div role="status">
-              <h3>{preview ? "Vorschau abgeschlossen." : "Deine Anfrage ist angekommen."}</h3>
+              <h3 ref={successTitle} tabIndex={-1}>{preview ? "Vorschau abgeschlossen." : "Deine Anfrage ist angekommen."}</h3>
               <p>{preview ? "Die Eingaben waren gültig. Es wurde nichts gespeichert oder verschickt." : "Vielen Dank! Ich melde mich persönlich bei dir. Damit ist noch kein Auftrag erteilt und kein Termin vereinbart."}</p>
-              <button type="button" className="cs-button cs-outline" onClick={() => setStatus("idle")}>Weitere Anfrage</button>
+              <button type="button" className="cs-button cs-outline" onClick={() => {
+                returnToForm.current = true;
+                setStatus("idle");
+              }}>Weitere Anfrage</button>
             </div>
           ) : (
-            <form ref={formRef} method="post" onSubmit={handleSubmit} onChange={() => {
+            <form ref={formRef} aria-labelledby="contact-title" method="post" onSubmit={handleSubmit} onChange={() => {
               if (status === "preview") { setStatus("idle"); setOfficePreview(null); }
               if (error) setError("");
             }}>
