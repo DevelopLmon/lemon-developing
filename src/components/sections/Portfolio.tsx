@@ -3,7 +3,6 @@
 import LinkArrow from "@/components/ui/LinkArrow";
 import { useRef, useState } from "react";
 import Image from "next/image";
-import Disclosure from "@/components/ui/Disclosure";
 import { projects } from "@/lib/projects";
 
 type Project = (typeof projects)[number];
@@ -21,60 +20,73 @@ function Phone({ project, enlarged = false }: { project: Project; enlarged?: boo
 
 export default function Portfolio() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState(projects[0]);
+  const [index, setIndex] = useState(0);
   const [mobile, setMobile] = useState(false);
+  const touch = useRef<{x:number; y:number} | null>(null);
+  const selected = projects[index];
+  function move(delta: number) {
+    setIndex(i => (i + delta + projects.length) % projects.length);
+    setMobile(false);
+  }
   return (
-    <section className="cs-section cs-first" id="portfolio" aria-labelledby="gallery-title">
+    <section className="cs-section cs-first cs-gallery" id="portfolio" aria-labelledby="gallery-title">
       <div className="cs-wrap">
-        <p className="cs-kicker">Projekte</p>
-        <h2 id="gallery-title">Websites zum Ausprobieren</h2>
-        <p className="cs-demo-note">Eigene Konzeptprojekte von CoreSites Studio. Du kannst alle Abläufe testen. Buchungen und Anfragen werden nur simuliert.</p>
-        <div className="cs-work">
-          {projects.map(project => (
-            <article key={project.key} data-wide={!project.phone}>
-              <div className="cs-project-cover">
-                <span className="cs-window">
-                  <span className="cs-chrome" aria-hidden="true">
-                    <i /><i /><i /><span>{project.kind} · {project.type}</span>
-                  </span>
-                  <span className="cs-frame">
-                    <Image src={project.image} alt={project.alt} width={1520} height={855}
-                      unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"}
-                      sizes="(max-width: 760px) 94vw, (max-width: 1310px) 50vw, 660px" />
-                  </span>
-                </span>
-                <Phone project={project}/>
-                <button type="button" className="cs-open-project" aria-haspopup="dialog"
-                  aria-label={project.title + " vergrößern"} onClick={() => {
-                    setSelected(project); setMobile(false); dialog.current?.showModal();
-                  }}>
-                  <span className="cs-zoom" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <circle cx="10" cy="10" r="7" /><path d="M15 15L22 22M6 10h8M10 6v8"/>
-                    </svg>
-                  </span>
-                </button>
-              </div>
-              <div className="cs-project-copy">
-                <div className="cs-worktitle">
-                  <h3>{project.title}</h3>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer">
-                    {project.kind === "Demo" ? "Live-Demo ansehen" : "Projekt öffnen"}
-                    <span className="sr-only"> – {project.title} in einem neuen Tab</span>{" "}<LinkArrow />
-                  </a>
-                </div>
+        <div className="cs-gallery-top">
+          <h2 id="gallery-title">Projekte</h2>
+          <div className="cs-gallery-nav" onKeyDown={e => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              move(e.key === "ArrowLeft" ? -1 : 1);
+            }
+          }}>
+            <span aria-live="polite" aria-atomic="true">
+              {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+              <span className="sr-only"> – {selected.title}, {selected.type}</span>
+            </span>
+            {[-1, 1].map(step => (
+              <button key={step} type="button" onClick={() => move(step)}
+                aria-label={step === 1 ? "Nächstes Projekt" : "Vorheriges Projekt"}>
+                <LinkArrow direction="right"/>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="cs-slides"
+          onTouchStart={e => {
+            const t = e.touches[0];
+            touch.current = e.touches.length === 1 ? {x:t.clientX,y:t.clientY} : null;
+          }}
+          onTouchCancel={() => {touch.current = null;}}
+          onTouchEnd={e => {
+            const start = touch.current;
+            touch.current = null;
+            if (!start || e.touches.length) return;
+            const t = e.changedTouches[0], dx = t.clientX - start.x;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(t.clientY - start.y) * 1.6)
+              move(dx < 0 ? 1 : -1);
+          }}>
+          {projects.map((project, i) => (
+            <article key={project.key} aria-hidden={i !== index} inert={i !== index}>
+              <button type="button" className="cs-shot" aria-haspopup="dialog"
+                aria-label={project.title + " vergrößern"} onClick={() => { setMobile(false); dialog.current?.showModal(); }}>
+                <Image src={project.image} alt={project.alt} width={1200} height={750}
+                  sizes="(max-width: 700px) 92vw, 430px" unoptimized={process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "1"} />
+                <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                  <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>
+                </svg>
+              </button>
+              <div className="cs-gallery-copy">
+                <p className="cs-kicker">Demo · {project.type}</p>
+                <h3>{project.title}</h3>
                 <p>{project.goal}</p>
-                <Disclosure className="cs-case" title="Einblick ins Projekt">
-                  <p>{project.feature}</p>
-                  {project.phone && <button className="cs-service-link" type="button" aria-haspopup="dialog"
-                    onClick={() => {setSelected(project); setMobile(true); dialog.current?.showModal();}}>
-                    Smartphone-Ansicht vergrößern
-                  </button>}
-                </Disclosure>
+                <a href={project.url} target="_blank" rel="noopener noreferrer">
+                  Live-Demo ansehen<span className="sr-only"> – {project.title} im neuen Tab</span> <LinkArrow/>
+                </a>
               </div>
             </article>
           ))}
         </div>
+        <p className="cs-demo-note">Konzeptprojekte von CoreSites Studio · Buchungen und Anfragen sind simuliert.</p>
       </div>
       <dialog ref={dialog} className="cs-lightbox" aria-labelledby="project-title" onClick={e => {
         if (e.target === e.currentTarget) e.currentTarget.close();
@@ -94,6 +106,7 @@ export default function Portfolio() {
             {mobile ? <Phone project={selected} enlarged/> :
               <Image key={selected.key} unoptimized src={selected.image} alt={selected.alt} width={1520} height={855} />}
           </div>
+          <p className="cs-gallery-detail">{selected.feature}</p>
         </div>
       </dialog>
     </section>

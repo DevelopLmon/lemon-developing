@@ -39,7 +39,7 @@ export const projects: Project[] = [
   },
   {
     key: "bademuehlen", kind: "Demo", title: "Bademühlen", type: "Dorfleben",
-    goal: "Eigenständiges Demoprojekt von CoreSites Studio ohne Kundenauftrag. Der Entwurf zeigt, wie Einheimische und Gäste Termine und Ausflugsziele in Bademühlen finden.",
+    goal: "Veranstaltungen im Dorf entdecken und Spaziergänge rund um den Mühlenteich planen.",
     feature: "Die Startseite führt vom Mühlenteich zur Ortsgeschichte. Der Kalender bündelt Veranstaltungen. Unter „Natur & Wandern“ lassen sich Spaziergänge planen. Die Vorschau zeigt beide Bildschirmgrößen.",
     url: "https://pony-mud-30754269.figma.site/",
     image: "/portfolio/bademuehlen-desktop.webp",
