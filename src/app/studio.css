@@ -627,3 +627,12 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
   .cs-gallery-nav button { transition:color .18s, border-color .18s; }
   @keyframes cs-copy-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 }
+.cs-timeline { display:flex; align-items:center; gap:6px; margin-top:10px; }
+.cs-timeline button { flex:1; height:44px; display:grid; align-items:center; border-radius:6px; }
+.cs-timeline .cs-toggle { flex:0 0 44px; justify-items:center; color:var(--cs-blue); }
+.cs-timeline span { display:block; height:4px; background:#9fbcf037; border-radius:4px; overflow:hidden; }
+.cs-timeline button:is(:hover,[aria-pressed=true]) span { background:#90cdff59; }
+.cs-timeline i { display:block; height:100%; transform-origin:left; background:linear-gradient(90deg,#76caff,#b19bff); }
+.cs-timeline i[data-playing=true] { animation:cs-progress 7s linear both; }
+@keyframes cs-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+.studio .cs-timeline + .cs-demo-note { margin-top:0; }
