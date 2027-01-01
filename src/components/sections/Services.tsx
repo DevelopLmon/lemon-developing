@@ -17,7 +17,13 @@ export function ServiceLink({ topic, children }: { topic:Subject; children:React
   return <a className="cs-service-link" href="#kontakt" onClick={() => chooseTopic(topic)}>{children} <LinkArrow /></a>;
 }
 
-export default function Services() {
+const detailLinks: Partial<Record<Subject, readonly [string, string][]>> = {
+  web: [["/webdesign-zeven", "Webdesign in Zeven"], ["/website-erstellen-lassen", "Kosten & Ablauf"]],
+  bot: [["/ki-chatbots", "Mehr über digitale Assistenten"]],
+  care: [["/website-betreuung", "Mehr zur Website-Betreuung"]],
+};
+
+export default function Services({ showServicePages = true }: { showServicePages?: boolean } = {}) {
   return (
     <section className="cs-section" id="services" aria-labelledby="services-title">
       <div className="cs-wrap cs-service-grid">
@@ -35,6 +41,8 @@ export default function Services() {
             <h3>{title}</h3>
             <p>{body}</p><p className="cs-examples">{example}</p>
             <ServiceLink topic={topic}>{cta}</ServiceLink>
+            {showServicePages && detailLinks[topic]?.map(([url, label]) =>
+              <a key={url} className="cs-inline-link cs-detail-home-link" href={url}>{label}</a>)}
           </article>)}
       </div>
     </section>

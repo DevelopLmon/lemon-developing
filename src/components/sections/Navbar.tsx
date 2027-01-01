@@ -4,15 +4,15 @@ import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import { navigation } from "@/lib/studio";
 
-export function Brand() {
+export function Brand({ href = "#start" }: { href?: string } = {}) {
   return (
-    <a className="cs-brand" href="#start" aria-label="CoreSites Studio, Startseite">
+    <a className="cs-brand" href={href} aria-label="CoreSites Studio, Startseite">
       <Image src="/coresites-studio.svg" alt="CoreSites Studio" width={216} height={40} loading="eager" unoptimized />
     </a>
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ homeHref = "" }: { homeHref?: string } = {}) {
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState("");
   const toggle = useRef<HTMLButtonElement>(null);
@@ -58,17 +58,17 @@ export default function Navbar() {
       <div className="cs-wrap cs-bar" onClick={e => {
         if ((e.target as Element).closest("a")) setExpanded(false);
       }}>
-        <Brand />
+        <Brand href={homeHref || "#start"} />
         <button type="button" ref={toggle} className="cs-menu" aria-expanded={expanded}
           aria-controls="cs-links" aria-label={expanded ? "Menü schließen" : "Menü öffnen"}
           onClick={() => setExpanded(!expanded)}>
           <span /><span />
         </button>
         <nav id="cs-links" aria-label="Hauptnavigation" data-visible={expanded}>
-          {navigation.map(([label, id]) => <a key={id} href={"#" + id}
+          {navigation.map(([label, id]) => <a key={id} href={homeHref + "#" + id}
             aria-current={active === id ? "location" : undefined}>{label}</a>)}
         </nav>
-        <a className="cs-button" href="#kontakt" aria-current={active === "kontakt" ? "location" : undefined}>Projekt anfragen</a>
+        <a className="cs-button" href={homeHref + "#kontakt"} aria-current={active === "kontakt" ? "location" : undefined}>Projekt anfragen</a>
       </div>
     </header>
   );
