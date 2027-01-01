@@ -579,3 +579,6 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
 .cs-document address {font-style:normal}
 .cs-document main a:not(.cs-button) {color:#97d7ff;text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:440px){.cs-document header img{width:148px}.cs-document header{font-size:.875rem;gap:10px}}
+
+/* Contextual service-page links on the homepage. */
+.cs-service .cs-detail-home-link { font-size:.94rem; line-height:1.55; white-space:normal; overflow-wrap:anywhere; }

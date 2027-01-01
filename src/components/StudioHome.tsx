@@ -45,7 +45,7 @@ export default async function StudioHome({ customerView = false }:{customerView?
         <InquiryProvider prices={prices}>
           <Hero starter={prices.starter} />
           <Portfolio />
-          <Services />
+          <Services showServicePages={!customerView} />
           <About />
           <HowItWorks />
           <Pricing />
@@ -55,7 +55,7 @@ export default async function StudioHome({ customerView = false }:{customerView?
           <Contact customerView={customerView} />
         </InquiryProvider>
       </main>
-      <Footer />
+      <Footer showServicePages={!customerView} />
       <SectionReveals />
     </div>
   );
