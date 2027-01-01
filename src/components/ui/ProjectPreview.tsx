@@ -74,10 +74,10 @@ export default function ProjectPreview() {
       </a>
       {projects.length > 1 && <div className="cs-preview-controls">
         {projects.map((project, index) => (
-          <button key={project.url} type="button" aria-pressed={active === index}
+          <button key={project.url} type="button" aria-label={project.title + " anzeigen"} title={project.title} aria-pressed={active === index}
             onFocus={() => setPlaying(false)}
             onClick={() => { setPlaying(false); setActive(index); }}>
-            {project.title}
+            {String(index + 1).padStart(2, "0")}
           </button>
         ))}
         <button type="button" className="cs-play" onClick={() => setPlaying(value => !value)}

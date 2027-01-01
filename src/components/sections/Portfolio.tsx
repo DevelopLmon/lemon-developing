@@ -9,6 +9,7 @@ import { projects } from "@/lib/projects";
 type Project = (typeof projects)[number];
 
 function Phone({ project, enlarged = false }: { project: Project; enlarged?: boolean }) {
+  if (!project.phone) return null;
   return (
     <span className="cs-device">
       <Image className="cs-screen" src={project.phone} alt={project.phoneAlt ?? ("Mobile Ansicht von " + project.title)}
@@ -26,10 +27,11 @@ export default function Portfolio() {
     <section className="cs-section cs-first" id="portfolio" aria-labelledby="gallery-title">
       <div className="cs-wrap">
         <p className="cs-kicker">Projekte</p>
-        <h2 id="gallery-title">Ausgewählte Projekte</h2>
+        <h2 id="gallery-title">Websites zum Ausprobieren</h2>
+        <p className="cs-demo-note">Eigene Konzeptprojekte von CoreSites Studio. Du kannst alle Abläufe testen. Buchungen und Anfragen werden nur simuliert.</p>
         <div className="cs-work">
           {projects.map(project => (
-            <article key={project.key}>
+            <article key={project.key} data-wide={!project.phone}>
               <div className="cs-project-cover">
                 <span className="cs-window">
                   <span className="cs-chrome" aria-hidden="true">
@@ -57,17 +59,17 @@ export default function Portfolio() {
                 <div className="cs-worktitle">
                   <h3>{project.title}</h3>
                   <a href={project.url} target="_blank" rel="noopener noreferrer">
-                    {project.kind === "Demo" ? "Demo öffnen" : "Projekt öffnen"}
+                    {project.kind === "Demo" ? "Live-Demo ansehen" : "Projekt öffnen"}
                     <span className="sr-only"> – {project.title} in einem neuen Tab</span>{" "}<LinkArrow />
                   </a>
                 </div>
                 <p>{project.goal}</p>
                 <Disclosure className="cs-case" title="Einblick ins Projekt">
                   <p>{project.feature}</p>
-                  <button className="cs-service-link" type="button" aria-haspopup="dialog"
+                  {project.phone && <button className="cs-service-link" type="button" aria-haspopup="dialog"
                     onClick={() => {setSelected(project); setMobile(true); dialog.current?.showModal();}}>
                     Smartphone-Ansicht vergrößern
-                  </button>
+                  </button>}
                 </Disclosure>
               </div>
             </article>
@@ -83,12 +85,14 @@ export default function Portfolio() {
             <button type="button" onClick={() => dialog.current?.close()}>Schließen</button>
           </div>
           <div className="cs-views">
+            {selected.phone ? <>
             <button type="button" aria-pressed={!mobile} onClick={() => setMobile(false)}>Desktop</button>
             <button type="button" aria-pressed={mobile} onClick={() => setMobile(true)}>Smartphone</button>
+            </> : <a className="cs-service-link" href={selected.url} target="_blank" rel="noopener noreferrer">Live-Demo ansehen <LinkArrow /></a>}
           </div>
           <div className="cs-stage-view">
             {mobile ? <Phone project={selected} enlarged/> :
-              <Image unoptimized src={selected.image} alt={selected.alt} width={1520} height={855} />}
+              <Image key={selected.key} unoptimized src={selected.image} alt={selected.alt} width={1520} height={855} />}
           </div>
         </div>
       </dialog>
