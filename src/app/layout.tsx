@@ -21,8 +21,8 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Webdesign in Zeven & digitale Assistenten | CoreSites Studio";
-const description = "Websites und digitale Assistenten für Betriebe in Zeven und Umgebung. Besprich dein Projekt oder deine Idee für eine Webanwendung kostenlos mit Leon Schächtel.";
+const title = "Webdesign & KI-Chatbots in Zeven | CoreSites Studio";
+const description = "Websites, KI-Chatbots und persönliche Betreuung für Betriebe in Zeven und Umgebung. Teste die Live-Demos und vereinbare ein kostenloses Erstgespräch.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

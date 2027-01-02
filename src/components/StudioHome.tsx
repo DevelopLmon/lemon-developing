@@ -22,7 +22,7 @@ export default async function StudioHome({ customerView = false }:{customerView?
 
   const schema = {
     "@context":"https://schema.org", "@type":"Organization", "@id":siteUrl+"/#studio", name:studio.name,
-    description:"Webdesign, digitale Assistenten und persönliche Website-Betreuung für Betriebe in Zeven und Umgebung.",
+    description:"Webdesign, KI-Chatbots und persönliche Website-Betreuung für Betriebe in Zeven und Umgebung.",
     url:siteUrl, logo:siteUrl+"/coresites-studio.svg", image:siteUrl+"/opengraph-image",
     telephone:studio.phone, email:studio.email, areaServed:"Zeven und Umgebung",
     founder:{"@type":"Person",name:studio.owner},
@@ -38,7 +38,7 @@ export default async function StudioHome({ customerView = false }:{customerView?
   };
   return (
     <div className="studio" id="start">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[schema,{"@type":"WebSite","@id":siteUrl+"/#website",url:siteUrl+"/",name:studio.name,inLanguage:"de-DE",publisher:{"@id":schema["@id"]}}]}).replace(/</g,"\\u003c")}} />
       <a href="#inhalt" className="cs-skip">Zum Inhalt</a>
       <Navbar />
       <main id="inhalt" tabIndex={-1}>

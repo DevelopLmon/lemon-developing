@@ -12,8 +12,8 @@ export default function Hero({ starter }: { starter: number }) {
             </svg>
             Zeven und Umgebung
           </p>
-          <h1 id="headline">Digitale Lösungen{" "}<br /><span>für lokale Unternehmen</span></h1>
-          <p className="cs-lead">Ich entwickle Websites und digitale Assistenten, damit Kunden dein Angebot finden und direkt anfragen können. Für individuelle Webanwendungen prüfe ich zuerst, was sich in deinem Betrieb umsetzen lässt.</p>
+          <h1 id="headline">Webdesign & KI{" "}<br /><span>für lokale Betriebe</span></h1>
+          <p className="cs-lead">Ich entwickle Websites, auf denen deine Kunden direkt anfragen oder Termine buchen können. Auf Wunsch ergänze ich einen KI-Chatbot und betreue deine Website.</p>
           <div className="cs-buttons">
             <a className="cs-button" href="#kontakt">Projekt anfragen
               <svg className="cs-arrow" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
