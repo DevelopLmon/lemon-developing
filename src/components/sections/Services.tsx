@@ -18,8 +18,6 @@ export function ServiceLink({ topic, children }: { topic:Subject; children:React
 }
 
 const detailLinks: Partial<Record<Subject, readonly [string, string][]>> = {
-  web: [["/webdesign-zeven", "Webdesign in Zeven"], ["/website-erstellen-lassen", "Kosten & Ablauf"]],
-  bot: [["/ki-chatbots", "Mehr über digitale Assistenten"]],
   care: [["/website-betreuung", "Mehr zur Website-Betreuung"]],
 };
 
