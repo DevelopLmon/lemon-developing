@@ -640,3 +640,42 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
 .cs-timeline i[data-playing=true] { animation:cs-progress 7s linear both; }
 @keyframes cs-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 .studio .cs-timeline + .cs-demo-note { margin-top:0; }
+
+/* Einmaliger Website-Aufbau im Desktop-Hero */
+.cs-showcase .cs-build-bar { padding:0 12px 0 18px; min-height:44px; }
+.cs-build-bar > span { margin-inline:auto; font-size:clamp(.75rem,1vw,.86rem); }
+.cs-build-bar button { display:grid; place-items:center; width:44px; height:44px; color:#c8daf5; border-radius:12px; }
+.cs-build-bar button:hover { color:white; background:#ffffff0d; }
+.cs-build-bar button:focus-visible { outline-offset:-4px; }
+.cs-build { display:block; width:100%; height:auto; }
+.build-sketch,.build-pointer { opacity:0; }
+@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  .build-sketch { animation:cs-sketch 2s both; }
+  .build-art { animation:cs-panorama 1s .95s cubic-bezier(.22,.7,.25,1) both; }
+  .build-nav { animation:cs-assemble .54s 1.48s both; }
+  .build-heading { animation:cs-assemble .65s 1.88s both; }
+  .build-cta { animation:cs-assemble .5s 2.45s both; }
+  .build-pointer { animation:cs-place 3.65s both; }
+  @keyframes cs-sketch {
+    0%,12% { opacity:0; } 38%,72% { opacity:1; } 100% { opacity:0; }
+  }
+  @keyframes cs-panorama {
+    from { clip-path:inset(27% 10% 18% 53% round 8px); opacity:0; }
+    to { clip-path:inset(0 round 0); opacity:1; }
+  }
+  @keyframes cs-assemble {
+    from { transform:translateY(12px); opacity:0; } to { transform:none; opacity:1; }
+  }
+  @keyframes cs-place {
+    0%,10% { opacity:0; transform:translate(565px,350px); }
+    22%,30% { opacity:1; transform:translate(459px,207px); }
+    43%,47% { transform:translate(400px,45px); }
+    60%,65% { transform:translate(210px,188px); }
+    77%,85% { opacity:1; transform:translate(203px,314px); }
+    100% { opacity:0; transform:translate(258px,372px); }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cs-build-bar button { display:none; }
+  .cs-build-bar > span { padding-right:34px; }
+}
