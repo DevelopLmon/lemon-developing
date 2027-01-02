@@ -251,7 +251,7 @@
   }
   .cs-location svg { width:20px; height:20px; }
   .cs-intro .cs-caption { margin-top:16px; }
-  .cs-stage .cs-showcase { display:none; }
+  .cs-stage .cs-showcase { width:min(100%,400px); margin:24px auto 0; }
   .cs-hero { background:radial-gradient(ellipse at 50% 40%,#13204596 0,transparent 72%); }
   .cs-first.cs-gallery { border-top:0; padding-top:0; }
   .cs-first .cs-wrap { padding-top:clamp(26px,7vw,38px); border-top:1px solid #a4c7f54a; }
@@ -643,13 +643,30 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
 
 /* Einmaliger Website-Aufbau im Desktop-Hero */
 .cs-showcase .cs-build-bar { padding:0 12px 0 18px; min-height:44px; }
-.cs-build-bar > span { margin-inline:auto; font-size:clamp(.75rem,1vw,.86rem); }
+.cs-build-bar > span { color:#eef4ff; font-weight:500; margin-inline:auto; font-size:clamp(.75rem,1vw,.86rem); }
 .cs-build-bar button { display:grid; place-items:center; width:44px; height:44px; color:#c8daf5; border-radius:12px; }
 .cs-build-bar button:hover { color:white; background:#ffffff0d; }
 .cs-build-bar button:focus-visible { outline-offset:-4px; }
 .cs-build { display:block; width:100%; height:auto; }
 .build-sketch,.build-pointer { opacity:0; }
-@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+.cs-build-caption { display:block; margin-top:10px; text-align:center; font-size:.8rem; color:#b5c3dc; }
+.build-menu { display:none; }
+@media (max-width:760px) {
+  .cs-showcase .cs-build-bar { padding:0 6px 0 14px; gap:4px; }
+  .cs-build-bar > span { text-align:center; font-size:.8125rem; }
+  .cs-build-bar button { flex:none; }
+  .cs-build-bar i { width:6px; height:6px; }
+  .build-links { display:none; }
+  .build-menu { display:inline; }
+  .build-nav > text { font-size:23px; }
+  .build-cta { transform-origin:36px 280px; scale:1.26; }
+  .cs-build-caption { margin-top:8px; font-size:.75rem; }
+}
+@media (max-width:355px) {
+  .cs-build-bar i { display:none; }
+  .cs-build-bar > span { margin-left:0; }
+}
+@media (prefers-reduced-motion:no-preference) {
   .build-sketch { animation:cs-sketch 2s both; }
   .build-art { animation:cs-panorama 1s .95s cubic-bezier(.22,.7,.25,1) both; }
   .build-nav { animation:cs-assemble .54s 1.48s both; }
@@ -675,7 +692,12 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
     100% { opacity:0; transform:translate(258px,372px); }
   }
 }
+@media (max-width:760px) and (prefers-reduced-motion:no-preference) {
+  .build-art { animation-name:cs-art-fade; }
+  @keyframes cs-art-fade { from { opacity:0; } to { opacity:1; } }
+}
 @media (prefers-reduced-motion:reduce) {
   .cs-build-bar button { display:none; }
-  .cs-build-bar > span { padding-right:34px; }
+  .cs-build-bar > span { margin-inline:auto; }
+  .cs-build-bar i { display:none; }
 }

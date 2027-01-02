@@ -72,7 +72,8 @@ export default function ProjectPreview() {
             <g className="build-nav">
               <path d="M36 43l12-21 12 21H36m15-15 5-7 13 22h-6" fill="none" stroke="white" strokeWidth="2"/>
               <text x="79" y="39" fontWeight="700" fontSize="17" letterSpacing="2">NORDGRAT</text>
-              <g fontSize="14"><text x="371" y="39">Touren</text><text x="453" y="39">Über uns</text><text x="555" y="39">Kontakt</text></g>
+              <path className="build-menu" d="M566 24h36m-36 16h36" stroke="white" strokeWidth="4" strokeLinecap="round"/>
+              <g className="build-links" fontSize="14"><text x="371" y="39">Touren</text><text x="453" y="39">Über uns</text><text x="555" y="39">Kontakt</text></g>
               <path d="M36 66H604" stroke="white" opacity=".3"/>
             </g>
             <g className="build-heading" fontFamily="Georgia,serif" fontSize="78" letterSpacing="-3">
@@ -87,6 +88,7 @@ export default function ProjectPreview() {
           <path className="build-pointer" d="M0 0l9 29 5-11 12-3z" fill="#fff" stroke="#14203c" strokeWidth="1.7" strokeLinejoin="round"/>
         </svg>
       </div>
+      <span className="cs-build-caption">Animiertes Designbeispiel</span>
     </div>
   );
 }
