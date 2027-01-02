@@ -621,11 +621,15 @@ body:has(.cs-lightbox[open]) { overflow:hidden; }
   .studio .cs-demo-note { margin-top:10px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .cs-slides article { transition:opacity .32s ease, visibility 0s; }
-  .cs-slides article[aria-hidden=true] { transition:opacity .2s ease, visibility 0s .2s; }
-  .cs-slides article[aria-hidden=false] .cs-gallery-copy { animation:cs-copy-in .34s ease-out both; }
+  .cs-slides { isolation:isolate; }
+  .cs-slides article { transition:opacity .48s cubic-bezier(.4,0,.2,1), visibility 0s; }
+  .cs-slides article[aria-hidden=true] { transition-delay:0s,.48s; }
+  @supports (mix-blend-mode:plus-lighter) {
+    .cs-slides article { mix-blend-mode:plus-lighter; }
+  }
+  .cs-gallery-copy { transition:opacity .24s ease-out .16s; }
+  .cs-slides article[aria-hidden=true] .cs-gallery-copy { opacity:0; transition:opacity .16s ease-in; }
   .cs-gallery-nav button { transition:color .18s, border-color .18s; }
-  @keyframes cs-copy-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 }
 .cs-timeline { display:flex; align-items:center; gap:6px; margin-top:10px; }
 .cs-timeline button { flex:1; height:44px; display:grid; align-items:center; border-radius:6px; }
